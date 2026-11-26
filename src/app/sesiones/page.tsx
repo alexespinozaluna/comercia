@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Monitor, Smartphone, LogOut, MonitorSmartphone, Clock } from "lucide-react";
 import { toast } from "sonner";
+import { toastError } from "@/lib/toast-error";
 import { cn } from "@/lib/utils";
 
 /** Etiqueta amigable de navegador/SO a partir del User-Agent. */
@@ -75,7 +76,7 @@ export default function SesionesPage() {
       setToRevocar(null);
       await reload();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error");
+      toastError(err);
     } finally {
       setWorking(false);
     }
@@ -89,7 +90,7 @@ export default function SesionesPage() {
       setConfirmOtras(false);
       await reload();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error");
+      toastError(err);
     } finally {
       setWorking(false);
     }

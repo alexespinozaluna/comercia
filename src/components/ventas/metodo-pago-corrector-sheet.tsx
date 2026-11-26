@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useGuardar } from "@/hooks/use-guardar";
 import { toast } from "sonner";
+import { toastError } from "@/lib/toast-error";
 import { cn } from "@/lib/utils";
 
 interface MetodoPagoCorrectorSheetProps {
@@ -66,7 +67,7 @@ export function MetodoPagoCorrectorSheet({
         onOpenChange(false);
         onCorrected();
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Error al corregir método");
+        toastError(err, "Error al corregir método");
       }
     });
 

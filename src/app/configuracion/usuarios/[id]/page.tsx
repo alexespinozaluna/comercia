@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { toastError } from "@/lib/toast-error";
 import { useGuardar } from "@/hooks/use-guardar";
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
@@ -136,7 +137,7 @@ export default function UsuarioDatosPage({
       }
       router.push("/configuracion/usuarios");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al guardar");
+      toastError(err, "Error al guardar");
     }
   });
 

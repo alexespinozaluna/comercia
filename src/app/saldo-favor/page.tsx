@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { ClienteSelectorSheet } from "@/components/ventas/cliente-selector-sheet";
 import { toast } from "sonner";
+import { toastError } from "@/lib/toast-error";
 import { useAppStore } from "@/stores/app-store";
 import { esSoloLectura } from "@/lib/permisos";
 import { useGuardar } from "@/hooks/use-guardar";
@@ -117,7 +118,7 @@ export default function SaldoFavorPage() {
       resetCreate();
       reload();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al registrar");
+      toastError(err, "Error al registrar");
     }
   });
 
@@ -131,7 +132,7 @@ export default function SaldoFavorPage() {
       setEditTarget(null);
       reload();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al editar");
+      toastError(err, "Error al editar");
     }
   });
 
@@ -144,7 +145,7 @@ export default function SaldoFavorPage() {
       setDeleteTarget(null);
       reload();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al eliminar");
+      toastError(err, "Error al eliminar");
     }
   };
 

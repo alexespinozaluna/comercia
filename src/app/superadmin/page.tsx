@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { toastError } from "@/lib/toast-error";
 import { SistemaTenant } from "@/types/database";
 import { apiGet, apiPost } from "@/lib/api-client";
 import { useGuardar } from "@/hooks/use-guardar";
@@ -64,7 +65,7 @@ export default function SuperadminPage() {
         setForm(EMPTY);
         await reload();
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Error al crear tenant");
+        toastError(err, "Error al crear tenant");
       }
     });
 

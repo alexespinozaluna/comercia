@@ -35,6 +35,7 @@ import {
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Package, ArrowDownRight, ArrowUpDown, X } from "lucide-react";
 import { toast } from "sonner";
+import { toastError } from "@/lib/toast-error";
 import { cn } from "@/lib/utils";
 
 const MOTIVOS_BAJA = ["Merma", "Vencimiento", "Daño", "Robo", "Ajuste de Inventario"] as const;
@@ -158,7 +159,7 @@ export function RegistroBajaForm({ open, onOpenChange, initialMode = "baja", ini
       resetForm();
       onOpenChange(false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al registrar");
+      toastError(err, "Error al registrar");
     }
   });
 

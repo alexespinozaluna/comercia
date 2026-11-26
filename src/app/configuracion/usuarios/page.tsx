@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Plus, Pencil, Power, Users, Building2 } from "lucide-react";
 import { toast } from "sonner";
+import { toastError } from "@/lib/toast-error";
 import { cn } from "@/lib/utils";
 
 export default function UsuariosPage() {
@@ -67,7 +68,7 @@ export default function UsuariosPage() {
       setToDesactivar(null);
       await reload();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error");
+      toastError(err);
     } finally {
       setWorking(false);
     }

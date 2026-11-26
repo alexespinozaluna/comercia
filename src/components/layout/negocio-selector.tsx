@@ -17,6 +17,7 @@ import type { Negocio } from "@/types/database";
 import { simboloEfectivo } from "@/types/locale";
 import type { AuthUser } from "@/lib/auth-client";
 import { toast } from "sonner";
+import { toastError } from "@/lib/toast-error";
 import { cn } from "@/lib/utils";
 
 /** Selector de sucursal (negocio activo) en la barra superior. */
@@ -87,7 +88,7 @@ export function NegocioSelector() {
       router.push("/");
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al cambiar de sucursal");
+      toastError(err, "Error al cambiar de sucursal");
     }
   });
 

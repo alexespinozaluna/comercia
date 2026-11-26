@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MontoInput } from "@/components/shared/monto-input";
 import { toast } from "sonner";
+import { toastError } from "@/lib/toast-error";
 import { numToString } from "@/lib/format";
 import { format } from "date-fns";
 import { Landmark, Lock, Unlock, AlertCircle, History } from "lucide-react";
@@ -99,7 +100,7 @@ export default function CajaPage() {
       setMontoInicial(0);
       await reload();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Error");
+      toastError(err);
     }
   });
 
@@ -133,7 +134,7 @@ export default function CajaPage() {
         setObservacion("");
         await reload();
       } catch (err: unknown) {
-        toast.error(err instanceof Error ? err.message : "Error");
+        toastError(err);
       }
     });
   };

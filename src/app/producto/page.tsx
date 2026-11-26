@@ -15,7 +15,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { CategoriaFilter } from "@/components/producto/categoria-filter";
-import { toast } from "sonner";
+import { toastError } from "@/lib/toast-error";
 import { Plus, Package, BarChart2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -77,7 +77,7 @@ export default function ProductoPage() {
       });
     } catch (err) {
       setProductoActivo(product.id, !next);
-      toast.error(err instanceof Error ? err.message : "Error al actualizar");
+      toastError(err, "Error al actualizar");
     }
   };
 

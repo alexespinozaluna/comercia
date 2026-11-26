@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
 import { toast } from "sonner";
+import { toastError } from "@/lib/toast-error";
 import { useAppStore } from "@/stores/app-store";
 import { esSoloLectura } from "@/lib/permisos";
 import { useGuardar } from "@/hooks/use-guardar";
@@ -170,7 +171,7 @@ function VentaAbonoContent() {
       router.push(pagina);
     } catch (err) {
       console.error(err);
-      toast.error(err instanceof Error ? err.message : "Error al guardar abono");
+      toastError(err, "Error al guardar abono");
     }
   });
 
@@ -191,7 +192,7 @@ function VentaAbonoContent() {
       router.push(pagina);
     } catch (err) {
       console.error(err);
-      toast.error(err instanceof Error ? err.message : "Error al aplicar saldo a favor");
+      toastError(err, "Error al aplicar saldo a favor");
     }
   });
 

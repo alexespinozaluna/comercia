@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { toastError } from "@/lib/toast-error";
 import { Producto, Categoria, Documento } from "@/types/database";
 import { apiGet, apiPost, apiPut } from "@/lib/api-client";
 import { toInputDate, nowIso } from "@/lib/format";
@@ -212,7 +213,7 @@ export function VentaMovilWizard({ idVenta = 0 }: VentaMovilWizardProps) {
         }
       } catch (err) {
         console.error(err);
-        toast.error(err instanceof Error ? err.message : "Error al guardar la venta");
+        toastError(err, "Error al guardar la venta");
       }
     });
 

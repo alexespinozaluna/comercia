@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Share2, Printer, Pencil, CreditCard, Trash2, MapPin, UserRound, CalendarDays, UserCheck, Package, Wallet, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
+import { toastError } from "@/lib/toast-error";
 import { TicketShareSheet } from "@/components/ventas/ticket-share-sheet";
 import { MetodoPagoCorrectorSheet } from "@/components/ventas/metodo-pago-corrector-sheet";
 import { useAppStore } from "@/stores/app-store";
@@ -75,7 +76,7 @@ export default function VentaDetallePage({ params }: { params: Promise<{ id: str
       toast.success(esAbonoDoc ? "Abono eliminado" : "Documento eliminado");
       router.push("/");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al eliminar");
+      toastError(err, "Error al eliminar");
     }
   };
 

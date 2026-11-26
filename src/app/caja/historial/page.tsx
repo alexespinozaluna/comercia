@@ -29,7 +29,7 @@ import { numToString, toInputDate } from "@/lib/format";
 import { format } from "date-fns";
 import { CheckCircle2, AlertTriangle, XCircle, Filter, History } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
+import { toastError } from "@/lib/toast-error";
 
 const ALLOWED_ROLES = ["ADMIN", "SUPERVISOR"];
 const UMBRAL = 1; // |diferencia| ≤ 1 cuenta como "cuadra"
@@ -144,7 +144,7 @@ export default function CajaHistorialPage() {
       const arqueo = await apiGet<CajaArqueo>(`/api/caja/arqueo?id=${caja.id}`);
       setDetail({ caja, arqueo });
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Error al cargar arqueo");
+      toastError(err, "Error al cargar arqueo");
       setDetail(null);
     } finally {
       setDetailLoading(false);

@@ -73,7 +73,9 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
 - `lang="es"` en el `<html>`
 - Fuente: Geist Sans
 - Envuelve hijos en: `ConnectionStatus` > `ErrorBoundary` > `TooltipProvider` > `AppShell`
-- `Toaster` de sonner con posición `bottom-left`
+- `Toaster` de sonner con posición `top-right` (cambiado el 2026-11-26; antes
+  `bottom-left`). Es el único punto donde se define: las llamadas a `toast.*` no
+  deben indicar `position`
 
 ## App Shell (`app-shell.tsx`)
 - **Desktop**: Sidebar fija de 56px con logo "Comercia" y `NavMenu`

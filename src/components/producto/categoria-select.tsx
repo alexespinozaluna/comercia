@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useGuardar } from "@/hooks/use-guardar";
 import { toast } from "sonner";
+import { toastError } from "@/lib/toast-error";
 import { ChevronsUpDown, Check, Pencil, Trash2, Plus, X } from "lucide-react";
 
 interface CategoriaSelectProps {
@@ -50,7 +51,7 @@ export function CategoriaSelect({ value, onChange, className }: CategoriaSelectP
       onChange(nueva.id);
       toast.success("Categoría creada");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al crear");
+      toastError(err, "Error al crear");
     }
   });
 
@@ -63,7 +64,7 @@ export function CategoriaSelect({ value, onChange, className }: CategoriaSelectP
       await load();
       toast.success("Categoría actualizada");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al renombrar");
+      toastError(err, "Error al renombrar");
     }
   });
 
@@ -74,7 +75,7 @@ export function CategoriaSelect({ value, onChange, className }: CategoriaSelectP
       if (value === id) onChange(SIN_CATEGORIA_ID);
       toast.success("Categoría borrada");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al borrar");
+      toastError(err, "Error al borrar");
     }
   });
 

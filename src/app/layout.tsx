@@ -52,7 +52,7 @@ export default function RootLayout({
               <AppShell>{children}</AppShell>
             </TooltipProvider>
           </ErrorBoundary>
-          <Toaster position="bottom-left" richColors />
+          <Toaster position="top-right" richColors />
         </ThemeProvider>
       </body>
     </html>
