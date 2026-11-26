@@ -13,6 +13,8 @@ import {
 interface AppState {
   // Filter state (persisted in sessionStorage)
   periodo: Periodo;
+  /** Rango de /ventas-duplicadas: se conserva al volver desde el detalle. */
+  periodoDuplicadas: Periodo;
 
   // Refresh trigger (replaces RefreshService.OnRefresh)
   refreshCounter: number;
@@ -28,6 +30,7 @@ interface AppState {
 
   // Actions
   setPeriodo: (periodo: Periodo) => void;
+  setPeriodoDuplicadas: (periodo: Periodo) => void;
   triggerRefresh: () => void;
   setAuthUser: (user: AuthUser | null) => void;
   setFormato: (locale: string, decimales: number, simbolo: string) => void;
@@ -35,6 +38,7 @@ interface AppState {
 
 export const useAppStore = create<AppState>((set) => ({
   periodo: rangoDe("Dia"),
+  periodoDuplicadas: rangoDe("Mes"),
 
   refreshCounter: 0,
   authUser: null,
@@ -43,6 +47,7 @@ export const useAppStore = create<AppState>((set) => ({
   simbolo: getSimbolo(),
 
   setPeriodo: (periodo) => set({ periodo }),
+  setPeriodoDuplicadas: (periodoDuplicadas) => set({ periodoDuplicadas }),
 
   triggerRefresh: () => set((state) => ({ refreshCounter: state.refreshCounter + 1 })),
   setAuthUser: (user) => set({ authUser: user }),

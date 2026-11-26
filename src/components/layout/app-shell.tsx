@@ -215,6 +215,7 @@ function getPageTitle(pathname: string): string {
   if (pathname.startsWith("/venta-detalle")) return "Detalle";
   if (pathname.startsWith("/venta-abono")) return "Abono";
   if (pathname.startsWith("/venta-gasto")) return "Gasto";
+  if (pathname.startsWith("/ventas-duplicadas")) return "Ventas duplicadas";
   if (pathname.startsWith("/venta")) return "Ventas";
   if (pathname.startsWith("/deuda")) return "Deudas";
   if (pathname.startsWith("/saldo-favor")) return "Saldo a favor";

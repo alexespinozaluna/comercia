@@ -13,9 +13,11 @@ import { auditCreate, auditUpdate } from "@/lib/audit";
 import { TipoDoc } from "@/lib/tipo-documento";
 import { toInputDate } from "@/lib/format";
 import { traerTodo } from "@/lib/traer-todo";
+import { agruparVentasDuplicadas, type GrupoDuplicado } from "@/lib/ventas-duplicadas";
 
 const TABLE = "Documento";
 const MAX_FIELD_LEN = 500;
+const LOTE_IDS = 200;
 
 /** Truncate a string to MAX_FIELD_LEN, return null if empty/null */
 function truncateField(value: string | null | undefined): string | null {
@@ -184,6 +186,42 @@ export const documentoService = {
     const { data, error } = await traerTodo((desde, hasta) => query.range(desde, hasta));
     if (error) throw new Error(`Error fetching ventas: ${error.message}`);
     return (data as Record<string, unknown>[]).map(reshapeVDocumento);
+  },
+
+  /**
+   * Supuestas ventas duplicadas emitidas en el rango, cada una con su detalle.
+   * Los items se piden solo para las ventas que quedaron en algún grupo.
+   */
+  async getVentasDuplicadas(
+    fechaIni: string,
+    fechaFin: string,
+    tenantId: number,
+    negocioId?: number | null,
+  ): Promise<GrupoDuplicado[]> {
+    const ventas = await this.getVentas(
+      fechaIni, fechaFin, false, 0, tenantId, undefined, negocioId,
+    );
+    const grupos = agruparVentasDuplicadas(ventas);
+    const ids = grupos.flatMap((g) => g.ventas.map((v) => v.id));
+
+    const items: DocumentoItem[] = [];
+    // Por lotes: la lista de ids viaja en la URL de la consulta.
+    for (let i = 0; i < ids.length; i += LOTE_IDS) {
+      const query = getSupabaseServer()
+        .from("DocumentoItem")
+        .select("*")
+        .in("IdDocumento", ids.slice(i, i + LOTE_IDS))
+        .eq("IdTenant", tenantId)
+        .order("id");
+      const { data, error } = await traerTodo((desde, hasta) => query.range(desde, hasta));
+      if (error) throw new Error(`Error fetching DocumentoItem: ${error.message}`);
+      items.push(...(data as DocumentoItem[]));
+    }
+
+    for (const venta of grupos.flatMap((g) => g.ventas)) {
+      venta.DocumentoItem = items.filter((item) => item.IdDocumento === venta.id);
+    }
+    return grupos;
   },
 
   /** Get a single document with items, client and creator/modifier names. */
