@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { AuthUser } from "@/lib/auth-client";
+import { rangoDe, type Periodo } from "@/lib/date-utils";
 import {
-  toInputDate,
   getLocale,
   getDecimales,
   getSimbolo,
@@ -12,10 +12,7 @@ import {
 
 interface AppState {
   // Filter state (persisted in sessionStorage)
-  filterTipo: string;
-  filterFechaInicio: string;
-  filterFechaFin: string;
-  filterIndex: number;
+  periodo: Periodo;
 
   // Refresh trigger (replaces RefreshService.OnRefresh)
   refreshCounter: number;
@@ -30,17 +27,14 @@ interface AppState {
   simbolo: string;
 
   // Actions
-  setFilter: (tipo: string, index: number, fechaInicio: string, fechaFin: string) => void;
+  setPeriodo: (periodo: Periodo) => void;
   triggerRefresh: () => void;
   setAuthUser: (user: AuthUser | null) => void;
   setFormato: (locale: string, decimales: number, simbolo: string) => void;
 }
 
 export const useAppStore = create<AppState>((set) => ({
-  filterTipo: "Dia",
-  filterFechaInicio: toInputDate(),
-  filterFechaFin: toInputDate(),
-  filterIndex: 0,
+  periodo: rangoDe("Dia"),
 
   refreshCounter: 0,
   authUser: null,
@@ -48,8 +42,7 @@ export const useAppStore = create<AppState>((set) => ({
   decimales: getDecimales(),
   simbolo: getSimbolo(),
 
-  setFilter: (tipo, index, fechaInicio, fechaFin) =>
-    set({ filterTipo: tipo, filterIndex: index, filterFechaInicio: fechaInicio, filterFechaFin: fechaFin }),
+  setPeriodo: (periodo) => set({ periodo }),
 
   triggerRefresh: () => set((state) => ({ refreshCounter: state.refreshCounter + 1 })),
   setAuthUser: (user) => set({ authUser: user }),

@@ -2,11 +2,10 @@
 
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { format } from "date-fns";
 import { Documento } from "@/types/database";
 import { apiGet } from "@/lib/api-client";
 import { useResource } from "@/hooks/use-resource";
-import { obtenerRangosDeFechas } from "@/lib/date-utils";
+import { rangoDe, type Periodo } from "@/lib/date-utils";
 import { agruparPorTipoDocumento, agruparIngresosPorUsuario } from "@/lib/reportes";
 import { useAppStore } from "@/stores/app-store";
 import { DateFilterBar } from "@/components/ventas/date-filter-bar";
@@ -17,37 +16,17 @@ import { LoadingState } from "@/components/shared/loading-state";
 import { EmptyState } from "@/components/shared/empty-state";
 import { cn } from "@/lib/utils";
 
-interface RangoFiltro {
-  tipo: string;
-  index: number;
-  fi: string;
-  ff: string;
-}
-
-/** Rango inicial = el día actual (criterio "Dia", índice activo). */
-function rangoInicial(): RangoFiltro {
-  const rangos = obtenerRangosDeFechas("Dia");
-  const index = Math.max(0, rangos.findIndex((r) => r.bActual));
-  const r = rangos[index];
-  return {
-    tipo: "Dia",
-    index,
-    fi: format(r.FechaInicio, "yyyy-MM-dd"),
-    ff: format(r.FechaFin, "yyyy-MM-dd"),
-  };
-}
-
 type Vista = "tipo" | "usuario";
 
 export default function ReporteIngresosPage() {
   const router = useRouter();
   const refreshCounter = useAppStore((s) => s.refreshCounter);
-  const [filtro, setFiltro] = useState<RangoFiltro>(rangoInicial);
+  const [periodo, setPeriodo] = useState<Periodo>(() => rangoDe("Dia"));
   const [vista, setVista] = useState<Vista>("tipo");
 
   const { data, loading } = useResource(
-    () => apiGet<Documento[]>(`/api/ventas?fechaIni=${filtro.fi}&fechaFin=${filtro.ff}`),
-    [filtro.fi, filtro.ff, refreshCounter],
+    () => apiGet<Documento[]>(`/api/ventas?fechaIni=${periodo.fechaInicio}&fechaFin=${periodo.fechaFin}`),
+    [periodo.fechaInicio, periodo.fechaFin, refreshCounter],
   );
   // Misma carga de datos; solo cambia la agrupación según la vista elegida.
   const porTipo = useMemo(() => agruparPorTipoDocumento(data ?? []), [data]);
@@ -60,13 +39,7 @@ export default function ReporteIngresosPage() {
     <div className="space-y-3 mx-auto w-full max-w-lg lg:max-w-5xl">
       <PageHeader title="Reporte de ingresos" onBack={() => router.back()} />
 
-      <DateFilterBar
-        tipo={filtro.tipo}
-        index={filtro.index}
-        fechaInicio={filtro.fi}
-        fechaFin={filtro.ff}
-        onFilterChange={(tipo, index, fi, ff) => setFiltro({ tipo, index, fi, ff })}
-      />
+      <DateFilterBar value={periodo} onChange={setPeriodo} />
 
       {/* Toggle de vista: por método de pago / por usuario */}
       <div className="flex gap-1 rounded-lg bg-muted/60 p-1 sm:max-w-xs">

@@ -366,11 +366,3 @@ export interface TipoMovimiento {
   Operacion: OperacionTipo;
   Efecto: EfectoTipo;
 }
-
-// History state for filter persistence (matches original sessionStorage pattern)
-export interface HistoryState {
-  Tipo: string;
-  FechaInicio: string;
-  FechaFin: string;
-  Index: number;
-}

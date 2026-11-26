@@ -1,74 +1,85 @@
 import { describe, it, expect } from "vitest";
-import { obtenerRangosDeFechas } from "./date-utils";
+import { etiquetaPeriodo, mesesDelAnio, moverPeriodo, rangoDe, type Periodo } from "./date-utils";
 
-/** En todo rango la fecha de inicio no puede ser posterior a la de fin. */
-function inicioAntesDeFin(rangos: { FechaInicio: Date; FechaFin: Date }[]) {
-  return rangos.every((r) => r.FechaInicio.getTime() <= r.FechaFin.getTime());
-}
+const HOY = new Date(2026, 10, 26); // jueves 26 de noviembre de 2026
 
-/** Exactamente un rango marcado como el actual. */
-function unSoloActual(rangos: { bActual: boolean }[]) {
-  return rangos.filter((r) => r.bActual).length === 1;
-}
-
-describe("obtenerRangosDeFechas", () => {
-  it("'Hoy' → un único rango actual de un solo día", () => {
-    const r = obtenerRangosDeFechas("Hoy");
-    expect(r).toHaveLength(1);
-    expect(r[0].bActual).toBe(true);
-    expect(r[0].FechaInicio.getTime()).toBe(r[0].FechaFin.getTime());
+describe("rangoDe", () => {
+  it("'Dia' → un solo día", () => {
+    expect(rangoDe("Dia", HOY)).toEqual({
+      tipo: "Dia",
+      fechaInicio: "2026-11-26",
+      fechaFin: "2026-11-26",
+    });
   });
 
-  it("'Dia' → 30 días, el primero es el actual y van de más reciente a más antiguo", () => {
-    const r = obtenerRangosDeFechas("Dia");
-    expect(r).toHaveLength(30);
-    expect(r[0].bActual).toBe(true);
-    expect(unSoloActual(r)).toBe(true);
-    // r[1] (ayer) es anterior a r[0] (hoy)
-    expect(r[1].FechaInicio.getTime()).toBeLessThan(r[0].FechaInicio.getTime());
-    expect(inicioAntesDeFin(r)).toBe(true);
+  it("'Semana' → de domingo a sábado", () => {
+    expect(rangoDe("Semana", HOY)).toMatchObject({
+      fechaInicio: "2026-11-22",
+      fechaFin: "2026-11-28",
+    });
   });
 
-  it("'Semana' → 6 semanas que empiezan en domingo y terminan 6 días después", () => {
-    const r = obtenerRangosDeFechas("Semana");
-    expect(r).toHaveLength(6);
-    expect(unSoloActual(r)).toBe(true);
-    for (const sem of r) {
-      expect(sem.FechaInicio.getDay()).toBe(0); // domingo
-      const dias = Math.round(
-        (sem.FechaFin.getTime() - sem.FechaInicio.getTime()) / 86_400_000,
-      );
-      expect(dias).toBe(6);
-    }
+  it("'Mes' → del día 1 al fin de mes, incluido febrero bisiesto", () => {
+    expect(rangoDe("Mes", HOY)).toMatchObject({
+      fechaInicio: "2026-11-01",
+      fechaFin: "2026-11-30",
+    });
+    expect(rangoDe("Mes", new Date(2028, 1, 10)).fechaFin).toBe("2028-02-29");
   });
 
-  it("'Mes' → 6 meses; cada rango va del día 1 al fin de mes", () => {
-    const r = obtenerRangosDeFechas("Mes");
-    expect(r).toHaveLength(6);
-    expect(unSoloActual(r)).toBe(true);
-    for (const mes of r) {
-      expect(mes.FechaInicio.getDate()).toBe(1);
-      expect(mes.FechaFin.getMonth()).toBe(mes.FechaInicio.getMonth());
-      // el día siguiente al fin de mes cae en otro mes
-      const siguiente = new Date(mes.FechaFin.getTime() + 86_400_000);
-      expect(siguiente.getMonth()).not.toBe(mes.FechaFin.getMonth());
-    }
+  it("'Ano' → del 1 de enero al 31 de diciembre", () => {
+    expect(rangoDe("Ano", HOY)).toMatchObject({
+      fechaInicio: "2026-01-01",
+      fechaFin: "2026-12-31",
+    });
+  });
+});
+
+describe("moverPeriodo", () => {
+  it("retrocede y avanza cruzando el año", () => {
+    expect(moverPeriodo("Mes", "2026-01-01", -1)).toMatchObject({
+      fechaInicio: "2025-12-01",
+      fechaFin: "2025-12-31",
+    });
+    expect(moverPeriodo("Dia", "2026-12-31", 1).fechaInicio).toBe("2027-01-01");
+    expect(moverPeriodo("Semana", "2026-12-27", 1)).toMatchObject({
+      fechaInicio: "2027-01-03",
+      fechaFin: "2027-01-09",
+    });
+    expect(moverPeriodo("Ano", "2026-01-01", -1).fechaFin).toBe("2025-12-31");
+  });
+});
+
+describe("mesesDelAnio", () => {
+  it("devuelve los 12 meses, de enero a diciembre", () => {
+    const meses = mesesDelAnio(2026);
+    expect(meses).toHaveLength(12);
+    expect(meses[0]).toMatchObject({ etiqueta: "Ene", fechaInicio: "2026-01-01" });
+    expect(meses[11]).toMatchObject({ etiqueta: "Dic", fechaFin: "2026-12-31" });
+    expect(meses.map((m) => m.fechaInicio.slice(5, 7))).toEqual([
+      "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12",
+    ]);
+  });
+});
+
+describe("etiquetaPeriodo", () => {
+  const etiqueta = (p: Periodo) => etiquetaPeriodo(p, HOY);
+
+  it("día: Hoy, Ayer o la fecha completa", () => {
+    expect(etiqueta(rangoDe("Dia", HOY))).toBe("Hoy");
+    expect(etiqueta(rangoDe("Dia", new Date(2026, 10, 25)))).toBe("Ayer");
+    expect(etiqueta(rangoDe("Dia", new Date(2026, 10, 3)))).toBe("3 nov 2026");
   });
 
-  it("'Ano' → 3 años, del 1 de enero al 31 de diciembre, descendentes", () => {
-    const r = obtenerRangosDeFechas("Ano");
-    expect(r).toHaveLength(3);
-    expect(r[0].bActual).toBe(true);
-    for (const anio of r) {
-      expect(anio.FechaInicio.getMonth()).toBe(0);
-      expect(anio.FechaInicio.getDate()).toBe(1);
-      expect(anio.FechaFin.getMonth()).toBe(11);
-      expect(anio.FechaFin.getDate()).toBe(31);
-    }
-    expect(r[1].FechaInicio.getFullYear()).toBe(r[0].FechaInicio.getFullYear() - 1);
+  it("mes y año no se confunden con un día", () => {
+    expect(etiqueta(rangoDe("Mes", HOY))).toBe("Noviembre 2026");
+    expect(etiqueta(rangoDe("Ano", HOY))).toBe("2026");
   });
 
-  it("criterio inválido lanza error", () => {
-    expect(() => obtenerRangosDeFechas("Trimestre")).toThrow(/Criterio no válido/);
+  it("semana y rango omiten el año solo si es el actual", () => {
+    expect(etiqueta(rangoDe("Semana", HOY))).toBe("22 nov – 28 nov");
+    expect(
+      etiqueta({ tipo: "Rango", fechaInicio: "2025-12-28", fechaFin: "2026-01-03" }),
+    ).toBe("28 dic 2025 – 3 ene 2026");
   });
 });

@@ -9,7 +9,7 @@ import { useResource } from "@/hooks/use-resource";
 import { useAppStore } from "@/stores/app-store";
 import { numToString } from "@/lib/format";
 import { TipoDoc, esEgreso } from "@/lib/tipo-documento";
-import { obtenerRangosDeFechas } from "@/lib/date-utils";
+import { etiquetaPeriodo, type Periodo } from "@/lib/date-utils";
 import { DateFilterBar } from "@/components/ventas/date-filter-bar";
 import { BalanceCards } from "@/components/ventas/balance-cards";
 import { VentaListItem } from "@/components/ventas/venta-list-item";
@@ -35,8 +35,7 @@ export default function HomePage() {
   const [search, setSearch] = useState("");
   const [filtros, setFiltros] = useState<VentaFilter>(EMPTY_FILTER);
 
-  const { filterTipo, filterIndex, filterFechaInicio, filterFechaFin, setFilter, refreshCounter, authUser } =
-    useAppStore();
+  const { periodo, setPeriodo, refreshCounter, authUser } = useAppStore();
   const soloLectura = esSoloLectura(authUser?.rol);
 
   // Restore filter from sessionStorage
@@ -46,28 +45,23 @@ export default function HomePage() {
       if (saved) {
         const state = JSON.parse(saved);
         if (state.Tipo && state.FechaInicio && state.FechaFin) {
-          setFilter(state.Tipo, state.Index ?? 0, state.FechaInicio, state.FechaFin);
+          setPeriodo({ tipo: state.Tipo, fechaInicio: state.FechaInicio, fechaFin: state.FechaFin });
         }
       }
     } catch {}
-  }, [setFilter]);
+  }, [setPeriodo]);
 
   const { data, loading } = useResource(
-    () => apiGet<Documento[]>(`/api/ventas?fechaIni=${filterFechaInicio}&fechaFin=${filterFechaFin}`),
-    [filterFechaInicio, filterFechaFin, refreshCounter],
+    () => apiGet<Documento[]>(`/api/ventas?fechaIni=${periodo.fechaInicio}&fechaFin=${periodo.fechaFin}`),
+    [periodo.fechaInicio, periodo.fechaFin, refreshCounter],
   );
   const ventas = data ?? [];
 
-  const handleFilterChange = (
-    tipo: string,
-    index: number,
-    fechaInicio: string,
-    fechaFin: string
-  ) => {
-    setFilter(tipo, index, fechaInicio, fechaFin);
+  const handlePeriodoChange = (nuevo: Periodo) => {
+    setPeriodo(nuevo);
     sessionStorage.setItem(
       "HistoryState",
-      JSON.stringify({ Tipo: tipo, FechaInicio: fechaInicio, FechaFin: fechaFin, Index: index })
+      JSON.stringify({ Tipo: nuevo.tipo, FechaInicio: nuevo.fechaInicio, FechaFin: nuevo.fechaFin })
     );
   };
 
@@ -128,17 +122,13 @@ export default function HomePage() {
   });
   const fechaHeader = fechaLarga.charAt(0).toUpperCase() + fechaLarga.slice(1);
 
-  // Period label
-  const rangos = obtenerRangosDeFechas(filterTipo);
-  const periodoLabel = rangos[filterIndex]?.FechaTexto ?? filterFechaInicio;
-
   return (
     <div className="space-y-2">
       {/* Topbar */}
       <div className="flex items-start justify-between gap-2">
         <div>
           <h1 className="text-lg font-bold leading-tight">{fechaHeader}</h1>
-          <p className="text-xs text-muted-foreground capitalize mt-0.5">{periodoLabel}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{etiquetaPeriodo(periodo)}</p>
         </div>
         <div className="flex gap-2 shrink-0">
           {/* SUPERVISOR (solo lectura) no crea ventas ni gastos. */}
@@ -187,13 +177,7 @@ export default function HomePage() {
       </div>
 
       {/* Date filter */}
-      <DateFilterBar
-        tipo={filterTipo}
-        index={filterIndex}
-        fechaInicio={filterFechaInicio}
-        fechaFin={filterFechaFin}
-        onFilterChange={handleFilterChange}
-      />
+      <DateFilterBar value={periodo} onChange={handlePeriodoChange} />
 
       {/* Balance cards */}
       <BalanceCards

@@ -12,6 +12,7 @@ import { getSupabaseServer } from "@/lib/supabase-server";
 import { auditCreate, auditUpdate } from "@/lib/audit";
 import { TipoDoc } from "@/lib/tipo-documento";
 import { toInputDate } from "@/lib/format";
+import { traerTodo } from "@/lib/traer-todo";
 
 const TABLE = "Documento";
 const MAX_FIELD_LEN = 500;
@@ -179,9 +180,10 @@ export const documentoService = {
         .lt("FechaEmision", fechaFinNext);
     }
 
-    const { data, error } = await query;
+    // Periodos largos (mes, año) pueden superar el tope de filas por respuesta.
+    const { data, error } = await traerTodo((desde, hasta) => query.range(desde, hasta));
     if (error) throw new Error(`Error fetching ventas: ${error.message}`);
-    return ((data ?? []) as Record<string, unknown>[]).map(reshapeVDocumento);
+    return (data as Record<string, unknown>[]).map(reshapeVDocumento);
   },
 
   /** Get a single document with items, client and creator/modifier names. */
