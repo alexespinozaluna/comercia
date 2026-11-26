@@ -1,7 +1,9 @@
 # Menú "Duplicadas": supuestas ventas duplicadas
 
 Fecha: 2026-11-26
-Ruta: `/ventas-duplicadas` (menú Gestión). Roles: ADMIN y SUPERVISOR.
+Ruta: `/ventas-duplicadas` (menú Gestión). Roles: todos los del negocio (ADMIN,
+CAJERO, VENDEDOR, COBRANZA y SUPERVISOR); cada usuario ve las ventas de su
+sucursal activa. Al ser solo consulta, no amplía permisos de edición.
 
 ## Qué muestra
 

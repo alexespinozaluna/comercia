@@ -23,5 +23,5 @@ export const GET = withAuth(
     );
     return NextResponse.json({ data });
   },
-  { roles: PERMISOS.ADMINISTRACION },
+  { roles: PERMISOS.CUALQUIER_OPERADOR },
 );
