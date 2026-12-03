@@ -11,7 +11,7 @@ import {
 import { getSupabaseServer } from "@/lib/supabase-server";
 import { auditCreate, auditUpdate } from "@/lib/audit";
 import { TipoDoc } from "@/lib/tipo-documento";
-import { toInputDate } from "@/lib/format";
+import { diaSiguiente } from "@/lib/date-utils";
 import { traerTodo } from "@/lib/traer-todo";
 import { agruparVentasDuplicadas, type GrupoDuplicado } from "@/lib/ventas-duplicadas";
 
@@ -174,12 +174,9 @@ export const documentoService = {
         query = query.eq("IdCliente", idCliente);
       }
     } else {
-      const fechaFinEnd = new Date(fechaFin + "T00:00:00");
-      fechaFinEnd.setDate(fechaFinEnd.getDate() + 1);
-      const fechaFinNext = toInputDate(fechaFinEnd);
       query = query
         .gte("FechaEmision", fechaIni)
-        .lt("FechaEmision", fechaFinNext);
+        .lt("FechaEmision", diaSiguiente(fechaFin));
     }
 
     // Periodos largos (mes, año) pueden superar el tope de filas por respuesta.

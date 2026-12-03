@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ProductoMovimientoAjuste, TipoMovimiento } from "@/types/database";
 import { apiGet } from "@/lib/api-client";
-import { cantidadString, toInputDate } from "@/lib/format";
+import { cantidadString, toInputDate, fechaHoraCompleta } from "@/lib/format";
 import { useAppStore } from "@/stores/app-store";
 import { esSoloLectura } from "@/lib/permisos";
 import { useResource } from "@/hooks/use-resource";
@@ -15,8 +15,6 @@ import { RegistroBajaForm } from "@/components/kardex/registro-baja-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
-import { es } from "date-fns/locale";
 import { ArrowDownRight, ArrowUpDown, TrendingDown, TrendingUp, History, Plus, Search } from "lucide-react";
 
 const ALLOWED_ROLES = ["ADMIN", "SUPERVISOR"];
@@ -184,7 +182,7 @@ export default function AjustesPage() {
                       {info.label}
                     </span>
                     <span className="text-xs text-muted-foreground">
-                      {format(new Date(m.Fecha), "dd MMM yyyy · HH:mm", { locale: es })}
+                      {fechaHoraCompleta(m.Fecha)}
                     </span>
                   </div>
                   {m.Observacion && (

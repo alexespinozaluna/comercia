@@ -1,6 +1,6 @@
 import { Caja, CajaArqueo, CajaHistorialItem } from "@/types/database";
 import { getSupabaseServer } from "@/lib/supabase-server";
-import { toInputDate } from "@/lib/format";
+import { diaSiguiente } from "@/lib/date-utils";
 
 const TABLE = "Caja";
 
@@ -127,10 +127,7 @@ export const cajaService = {
 
     if (desde) query = query.gte("FechaApertura", desde);
     if (hasta) {
-      // hasta inclusivo: avanzar 1 día y usar lt
-      const next = new Date(hasta + "T00:00:00");
-      next.setDate(next.getDate() + 1);
-      query = query.lt("FechaApertura", toInputDate(next));
+      query = query.lt("FechaApertura", diaSiguiente(hasta)); // hasta inclusivo
     }
     if (idUsuario && idUsuario > 0) {
       query = query.or(

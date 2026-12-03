@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { etiquetaPeriodo, mesesDelAnio, moverPeriodo, rangoDe, type Periodo } from "./date-utils";
+import { diaSiguiente, etiquetaPeriodo, mesesDelAnio, moverPeriodo, rangoDe, type Periodo } from "./date-utils";
 
 const HOY = new Date(2026, 10, 26); // jueves 26 de noviembre de 2026
 
@@ -81,5 +81,13 @@ describe("etiquetaPeriodo", () => {
     expect(
       etiqueta({ tipo: "Rango", fechaInicio: "2025-12-28", fechaFin: "2026-01-03" }),
     ).toBe("28 dic 2025 – 3 ene 2026");
+  });
+});
+
+describe("diaSiguiente", () => {
+  it("avanza un día, cruzando fin de mes y de año", () => {
+    expect(diaSiguiente("2026-12-03")).toBe("2026-12-04");
+    expect(diaSiguiente("2026-02-28")).toBe("2026-03-01");
+    expect(diaSiguiente("2026-12-31")).toBe("2027-01-01");
   });
 });

@@ -1,6 +1,6 @@
 import { DocumentoAudit, DocumentoItemAudit } from "@/types/database";
 import { getSupabaseServer } from "@/lib/supabase-server";
-import { toInputDate } from "@/lib/format";
+import { diaSiguiente } from "@/lib/date-utils";
 
 const TABLE_DOC = "DocumentoAudit";
 const TABLE_ITEM = "DocumentoItemAudit";
@@ -20,10 +20,7 @@ export const auditoriaService = {
 
     if (fechaInicio) query = query.gte("FechaAudit", fechaInicio);
     if (fechaFin) {
-      const fechaFinEnd = new Date(fechaFin + "T00:00:00");
-      fechaFinEnd.setDate(fechaFinEnd.getDate() + 1);
-      const fechaFinNext = toInputDate(fechaFinEnd);
-      query = query.lt("FechaAudit", fechaFinNext);
+      query = query.lt("FechaAudit", diaSiguiente(fechaFin));
     }
     if (operacion) query = query.eq("Operacion", operacion);
 
@@ -46,10 +43,7 @@ export const auditoriaService = {
 
     if (fechaInicio) query = query.gte("FechaAudit", fechaInicio);
     if (fechaFin) {
-      const fechaFinEnd = new Date(fechaFin + "T00:00:00");
-      fechaFinEnd.setDate(fechaFinEnd.getDate() + 1);
-      const fechaFinNext = toInputDate(fechaFinEnd);
-      query = query.lt("FechaAudit", fechaFinNext);
+      query = query.lt("FechaAudit", diaSiguiente(fechaFin));
     }
     if (operacion) query = query.eq("Operacion", operacion);
 

@@ -25,7 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { numToString, toInputDate } from "@/lib/format";
+import { numToString, toInputDate, fechaHoraCompleta } from "@/lib/format";
 import { format } from "date-fns";
 import { CheckCircle2, AlertTriangle, XCircle, Filter, History } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -244,7 +244,7 @@ export default function CajaHistorialPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-sm">
-                      {format(new Date(r.FechaApertura), "dd/MM/yyyy HH:mm")}
+                      {fechaHoraCompleta(r.FechaApertura)}
                     </span>
                     <span
                       className={cn(
@@ -288,7 +288,7 @@ export default function CajaHistorialPage() {
             <SheetTitle>Arqueo del cierre</SheetTitle>
             <SheetDescription>
               {detail?.caja &&
-                `Caja #${detail.caja.id} · ${format(new Date(detail.caja.FechaApertura), "dd/MM/yyyy HH:mm")}`}
+                `Caja #${detail.caja.id} · ${fechaHoraCompleta(detail.caja.FechaApertura)}`}
             </SheetDescription>
           </SheetHeader>
           {detail && detail.arqueo ? (

@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/table";
 import { Search, FileText, Clock, User, ArrowLeftRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
+import { fechaHoraCompleta } from "@/lib/format";
 
 const OPERACIONES = ["INSERT", "UPDATE", "DELETE"];
 const ALLOWED_ROLES = ["ADMIN", "SUPERVISOR"];
@@ -208,7 +208,7 @@ export default function AuditoriaPage() {
                 <TableCell className="text-xs whitespace-nowrap">
                   <div className="flex items-center gap-1 text-muted-foreground">
                     <Clock className="h-3 w-3" />
-                    {format(new Date(row.FechaAudit), "dd/MM/yyyy HH:mm")}
+                    {fechaHoraCompleta(row.FechaAudit)}
                   </div>
                 </TableCell>
                 <TableCell>

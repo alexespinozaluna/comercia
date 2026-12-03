@@ -56,3 +56,30 @@ clasificación.
 `date` → `toInputDate` / `parseDateOnly`. `timestamptz` → `nowIso` /
 `new Date()`. Nunca `new Date("YYYY-MM-DD")` ni `toISOString().split` para días
 de calendario.
+
+---
+
+## Unificación de helpers de fecha (2026-12-03)
+
+**Filtro "hasta" inclusivo:** `diaSiguiente(fecha)` en `lib/date-utils.ts` reemplaza 5
+copias de la misma lógica:
+- `auditoria-service.ts` (2)
+- `caja-service.ts`
+- `documento-service.ts`
+- `endExclusive` en `kardex-service.ts`
+
+Se usa así: `.lt(col, diaSiguiente(fechaFin))`. Tiene test que cruza fin de mes y de año.
+
+**Formatos de hora, todos en `lib/format.ts`:**
+
+| Helper | Formato | Dónde se usa |
+|---|---|---|
+| `fechaHora(iso)` | `dd/MMM \| h:mm tt`, sin año, según el locale del negocio | Detalle de venta (Creación) y ticket (vía `fechaCortaHora`) |
+| `horaString(iso)` | `h:mm tt`, según el locale del negocio | `deuda-detalle`. Reemplaza su `formatHora`, que fijaba `"es-ES"` |
+| `fechaHoraCompleta(iso)` | `dd/MM/yyyy HH:mm`, con año | Historiales que cruzan años: auditoría, caja, historial de caja, kardex, ajustes |
+
+**Cambio visible:** kardex y ajustes pasan de `03 dic 2026 · 14:05` a `03/12/2026 14:05`,
+igual que auditoría y caja.
+
+**Queda igual:** `cerró dd/MM HH:mm` en el historial de caja (formato corto a propósito,
+dentro de la misma fila) y `formatDistanceToNow` ("hace 3 días") en `deuda-detalle`.

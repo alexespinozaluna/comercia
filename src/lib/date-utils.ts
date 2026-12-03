@@ -100,3 +100,10 @@ export function etiquetaPeriodo(periodo: Periodo, hoy: Date = new Date()): strin
 function capitalizar(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
+
+/** Día siguiente de una fecha "YYYY-MM-DD". Para filtrar "hasta" inclusivo una
+ * columna con hora: `.lt(col, diaSiguiente(fechaFin))` incluye todo el día fin
+ * (`.lte(col, fechaFin)` lo cortaría a medianoche). */
+export function diaSiguiente(fecha: string): string {
+  return toInputDate(addDays(parseDateOnly(fecha), 1));
+}

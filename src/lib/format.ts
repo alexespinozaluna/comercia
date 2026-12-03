@@ -1,4 +1,4 @@
-import { differenceInCalendarDays } from "date-fns";
+import { differenceInCalendarDays, format as formatFns } from "date-fns";
 
 const FALLBACK_LOCALE =process.env.NEXT_PUBLIC_LOCALE ?? "es-CL";
 const LOCALE_STORAGE_KEY = "app-locale";
@@ -128,6 +128,17 @@ export function fechaCortaHora(fechaEmisionStr: string, fechaCreacionIso: string
 export function fechaHora(iso: string): string {
   const d = new Date(iso);
   return `${formatDatePart(d)} | ${formatTimePart(d)}`;
+}
+
+/** Hora local de un TIMESTAMPTZ: h:mm tt (según el locale del negocio). */
+export function horaString(iso: string): string {
+  return formatTimePart(new Date(iso));
+}
+
+/** Fecha y hora CON año (dd/MM/yyyy HH:mm) para historiales que cruzan años:
+ * auditoría, caja, kardex, ajustes. */
+export function fechaHoraCompleta(iso: string): string {
+  return formatFns(new Date(iso), "dd/MM/yyyy HH:mm");
 }
 
 /** "Hoy" / "Ayer" / "Hace N d." (hasta 6 días) o dd/MM/yy para una columna

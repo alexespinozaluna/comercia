@@ -14,8 +14,7 @@ import { Input } from "@/components/ui/input";
 import { MontoInput } from "@/components/shared/monto-input";
 import { toast } from "sonner";
 import { toastError } from "@/lib/toast-error";
-import { numToString } from "@/lib/format";
-import { format } from "date-fns";
+import { numToString, fechaHoraCompleta } from "@/lib/format";
 import { Landmark, Lock, Unlock, AlertCircle, History } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useGuardar } from "@/hooks/use-guardar";
@@ -185,7 +184,7 @@ export default function CajaPage() {
             </p>
             {caja && (
               <p className="text-[11px] text-brand/70 mt-0.5">
-                Desde {format(new Date(caja.FechaApertura), "dd/MM/yyyy HH:mm")} · Inicial: {numToString(caja.MontoInicial)}
+                Desde {fechaHoraCompleta(caja.FechaApertura)} · Inicial: {numToString(caja.MontoInicial)}
               </p>
             )}
             {!caja && (

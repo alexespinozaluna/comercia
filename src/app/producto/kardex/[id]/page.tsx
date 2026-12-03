@@ -6,9 +6,7 @@ import Link from "next/link";
 import { Producto, ProductoMovimiento, TipoMovimiento } from "@/types/database";
 import { apiGet } from "@/lib/api-client";
 import { useResource } from "@/hooks/use-resource";
-import { toInputDate, cantidadString } from "@/lib/format";
-import { format } from "date-fns";
-import { es } from "date-fns/locale";
+import { toInputDate, cantidadString, fechaHoraCompleta } from "@/lib/format";
 import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -191,7 +189,7 @@ export default function KardexPage({ params }: { params: Promise<{ id: string }>
                       {info.label}
                     </span>
                     <span className="text-xs text-muted-foreground">
-                      {format(new Date(m.Fecha), "dd MMM yyyy · HH:mm", { locale: es })}
+                      {fechaHoraCompleta(m.Fecha)}
                     </span>
                     {m.IdDocumento != null && (
                       <Link

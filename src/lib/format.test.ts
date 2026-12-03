@@ -8,6 +8,7 @@ import {
   formatNumero,
   numToString,
   tiempoRelativo,
+  fechaHoraCompleta,
 } from "./format";
 
 describe("parseDateOnly", () => {
@@ -90,5 +91,11 @@ describe("tiempoRelativo (días de calendario, no horas)", () => {
   });
   it("fecha futura → la fecha, nunca días negativos", () => {
     expect(tiempoRelativo("2026-12-04", manana)).toBe("04/12/26");
+  });
+});
+
+describe("fechaHoraCompleta", () => {
+  it("dd/MM/yyyy HH:mm en hora local", () => {
+    expect(fechaHoraCompleta(new Date(2026, 11, 3, 9, 5).toISOString())).toBe("03/12/2026 09:05");
   });
 });

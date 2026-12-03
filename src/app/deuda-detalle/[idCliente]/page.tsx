@@ -7,7 +7,7 @@ import { apiGet } from "@/lib/api-client";
 import { useAppStore } from "@/stores/app-store";
 import { esSoloLectura } from "@/lib/permisos";
 import { useResource } from "@/hooks/use-resource";
-import { numToString, formatNumero, fechaString, parseDateOnly } from "@/lib/format";
+import { numToString, formatNumero, fechaString, parseDateOnly, horaString } from "@/lib/format";
 import { LoadingState } from "@/components/shared/loading-state";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
@@ -23,14 +23,6 @@ interface DeudaGrupo {
 }
 
 const SIN_DIRECCION = "Sin dirección";
-
-function formatHora(fechaIso: string): string {
-  return new Date(fechaIso).toLocaleTimeString("es-ES", {
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  });
-}
 
 export default function DeudaDetallePage({ params }: { params: Promise<{ idCliente: string }> }) {
   const router = useRouter();
@@ -178,7 +170,7 @@ export default function DeudaDetallePage({ params }: { params: Promise<{ idClien
                             {d.Concepto ?? d.Descripcion ?? `Venta #${d.id}`}
                           </div>
                           <div className="text-xs text-muted-foreground mt-0.5 truncate">
-                            {fechaString(parseDateOnly(d.FechaEmision))} | {formatHora(d.FechaCreacion)} | {relTime}
+                            {fechaString(parseDateOnly(d.FechaEmision))} | {horaString(d.FechaCreacion)} | {relTime}
                           </div>
                           {d.NomUsuarioCreacion && (
                             <div className="text-xs text-muted-foreground truncate">

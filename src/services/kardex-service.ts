@@ -1,5 +1,6 @@
 import { ProductoMovimiento, ProductoMovimientoAjuste } from "@/types/database";
 import { getSupabaseServer } from "@/lib/supabase-server";
+import { diaSiguiente } from "@/lib/date-utils";
 
 const TABLE = "ProductoMovimiento";
 
@@ -7,16 +8,6 @@ const TABLE = "ProductoMovimiento";
 // 3 Fabricación, 4 Merma/Daño, 5 Vencimiento, 6 Inventario Físico.
 // Excluye 1 Venta, 2 Compra/Stock inicial y 7 Anulación venta.
 const TIPOS_AJUSTE = [3, 4, 5, 6];
-
-/** Fin de rango inclusivo: "YYYY-MM-DD" → día siguiente "YYYY-MM-DD".
- * `Fecha` es timestamp; con `lt(díaSiguiente)` se incluye todo el día Fin
- * (de otro modo `lte("YYYY-MM-DD")` lo trata como medianoche y excluye el día). */
-function endExclusive(fechaFin: string): string {
-  const [y, m, d] = fechaFin.slice(0, 10).split("-").map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  dt.setUTCDate(dt.getUTCDate() + 1);
-  return dt.toISOString().slice(0, 10);
-}
 
 export const kardexService = {
   async getByProducto(idProducto: number, tenantId?: number, fechaInicio?: string, fechaFin?: string, negocioId?: number | null): Promise<ProductoMovimiento[]> {
@@ -36,7 +27,7 @@ export const kardexService = {
       query = query.gte("Fecha", fechaInicio);
     }
     if (fechaFin) {
-      query = query.lt("Fecha", endExclusive(fechaFin));
+      query = query.lt("Fecha", diaSiguiente(fechaFin));
     }
 
     const { data, error } = await query;
@@ -55,7 +46,7 @@ export const kardexService = {
       query = query.gte("Fecha", fechaInicio);
     }
     if (fechaFin) {
-      query = query.lt("Fecha", endExclusive(fechaFin));
+      query = query.lt("Fecha", diaSiguiente(fechaFin));
     }
     if (tipoMovimiento != null) {
       query = query.eq("TipoMovimiento", tipoMovimiento);
@@ -92,7 +83,7 @@ export const kardexService = {
       query = query.gte("Fecha", fechaInicio);
     }
     if (fechaFin) {
-      query = query.lt("Fecha", endExclusive(fechaFin));
+      query = query.lt("Fecha", diaSiguiente(fechaFin));
     }
 
     const { data, error } = await query;
