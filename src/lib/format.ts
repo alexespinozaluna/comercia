@@ -1,4 +1,6 @@
-const FALLBACK_LOCALE = process.env.NEXT_PUBLIC_LOCALE ?? "es-CL";
+import { differenceInCalendarDays } from "date-fns";
+
+const FALLBACK_LOCALE =process.env.NEXT_PUBLIC_LOCALE ?? "es-CL";
 const LOCALE_STORAGE_KEY = "app-locale";
 const DECIMALES_STORAGE_KEY = "app-decimales";
 const SIMBOLO_STORAGE_KEY = "app-simbolo";
@@ -117,9 +119,27 @@ export function fechaCortaHora(fechaEmisionStr: string, fechaCreacionIso: string
   const fechaEmision = parseDateOnly(fechaEmisionStr);
   const fechaCreacion = new Date(fechaCreacionIso);
   if (fechaEmision.toDateString() === fechaCreacion.toDateString()) {
-    return `${formatDatePart(fechaCreacion)} | ${formatTimePart(fechaCreacion)}`;
+    return fechaHora(fechaCreacionIso);
   }
   return formatDatePart(fechaEmision);
+}
+
+/** Fecha y hora local de un TIMESTAMPTZ: dd/MMM | h:mm tt. */
+export function fechaHora(iso: string): string {
+  const d = new Date(iso);
+  return `${formatDatePart(d)} | ${formatTimePart(d)}`;
+}
+
+/** "Hoy" / "Ayer" / "Hace N d." (hasta 6 días) o dd/MM/yy para una columna
+ * DATE. Cuenta días de CALENDARIO: comparar milisegundos contra la hora actual
+ * daba "Hace -1 d." por la mañana. Fechas futuras → la fecha. */
+export function tiempoRelativo(fechaEmisionStr: string, hoy: Date = new Date()): string {
+  const fecha = parseDateOnly(fechaEmisionStr);
+  const diff = differenceInCalendarDays(hoy, fecha);
+  if (diff === 0) return "Hoy";
+  if (diff === 1) return "Ayer";
+  if (diff > 1 && diff < 7) return `Hace ${diff} d.`;
+  return fechaString(fecha);
 }
 
 /** Formato fecha corta: dd/MM/yy */

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Documento, toDisplayDocumento, DocumentoDisplay } from "@/types/database";
 import { apiGet, apiDelete } from "@/lib/api-client";
 import { useResource } from "@/hooks/use-resource";
-import { numToString, fechaCortaHora, cantidadString } from "@/lib/format";
+import { numToString, fechaString, fechaHora, parseDateOnly, cantidadString } from "@/lib/format";
 import { TipoDoc, esEgreso, esAbono, NOMBRE_TIPO_DOC } from "@/lib/tipo-documento";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -24,7 +24,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Share2, Printer, Pencil, CreditCard, Trash2, MapPin, UserRound, CalendarDays, UserCheck, Package, Wallet, ChevronRight } from "lucide-react";
+import { Share2, Printer, Pencil, CreditCard, Trash2, MapPin, UserRound, CalendarDays, Clock, UserCheck, Package, Wallet, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { toastError } from "@/lib/toast-error";
 import { TicketShareSheet } from "@/components/ventas/ticket-share-sheet";
@@ -134,8 +134,15 @@ export default function VentaDetallePage({ params }: { params: Promise<{ id: str
               <CalendarDays className="h-3.5 w-3.5" /> Fecha
             </span>
             <span className="font-medium">
-              {fechaCortaHora(doc.FechaEmision, doc.FechaCreacion)}
+              {fechaString(parseDateOnly(doc.FechaEmision))}
             </span>
+          </div>
+
+          <div className="flex justify-between items-center">
+            <span className="text-muted-foreground flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5" /> Creación
+            </span>
+            <span className="font-medium">{fechaHora(doc.FechaCreacion)}</span>
           </div>
 
           {doc.UsuarioCreacion?.Nombre && (

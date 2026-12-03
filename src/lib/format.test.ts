@@ -7,6 +7,7 @@ import {
   sbsLeft,
   formatNumero,
   numToString,
+  tiempoRelativo,
 } from "./format";
 
 describe("parseDateOnly", () => {
@@ -75,5 +76,19 @@ describe("formato de montos (fmt explícito, determinista)", () => {
   });
   it("numToString antepone el símbolo de moneda", () => {
     expect(numToString(37500, "N0", { locale: "es-CL", simbolo: "S/" })).toBe("S/ 37.500");
+  });
+});
+
+describe("tiempoRelativo (días de calendario, no horas)", () => {
+  const manana = new Date(2026, 11, 3, 9, 0); // 09:00 — antes daba "Hace -1 d."
+  const tarde = new Date(2026, 11, 3, 18, 0);
+  it.each([manana, tarde])("hoy/ayer/hace N d. a cualquier hora (%s)", (hoy) => {
+    expect(tiempoRelativo("2026-12-03", hoy)).toBe("Hoy");
+    expect(tiempoRelativo("2026-12-02", hoy)).toBe("Ayer");
+    expect(tiempoRelativo("2026-11-30", hoy)).toBe("Hace 3 d.");
+    expect(tiempoRelativo("2026-11-26", hoy)).toBe("26/11/26");
+  });
+  it("fecha futura → la fecha, nunca días negativos", () => {
+    expect(tiempoRelativo("2026-12-04", manana)).toBe("04/12/26");
   });
 });

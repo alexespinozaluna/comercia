@@ -123,7 +123,8 @@ export function renderTicketCanvas({ doc, negocio, widthMm = 80 }: TicketOpts): 
   sep();
 
   // ── Datos ────────────────────────────────────────────────────
-  lineLR("Fecha:", fechaCortaHora(doc.FechaEmision, doc.FechaCreacion));
+  lineLR("Nro Venta:", doc.NroVenta);
+  lineLR("Fecha:",fechaCortaHora(doc.FechaEmision, doc.FechaCreacion));
   lineLR("Forma Venta:", labelFormaVenta(doc.bCredito).toUpperCase());
   if (doc.Cliente?.Nombre) lineLR("Cliente:", doc.Cliente.Nombre);
   if (doc.DireccionEntrega) lineLR("Direccion:", doc.DireccionEntrega);
