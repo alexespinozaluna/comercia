@@ -95,22 +95,16 @@ export const POST = withAuth(
       throw new ApiError(400, "Descripcion es requerida cuando hay items");
     }
 
+    // IdCaja viaja con el documento: el RPC lo inserta en la misma transacción.
     const createdDoc = await documentoService.guardarVentaConItems(
       0,
-      doc,
+      { ...doc, IdCaja: caja.id },
       items ?? [],
       [],
       user.idTenant,
       user.id,
       user.idNegocio,
     );
-
-    // Vincular el documento creado a la caja activa (para arqueo).
-    // UPDATE separado para no tocar el RPC guardar_venta_con_items.
-    if (createdDoc?.id) {
-      await documentoService.setIdCaja(createdDoc.id, caja.id, user.idTenant, user.id);
-      createdDoc.IdCaja = caja.id;
-    }
 
     return NextResponse.json({ data: createdDoc });
   },

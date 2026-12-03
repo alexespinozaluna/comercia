@@ -28,7 +28,8 @@ export const POST = withAuth(
       throw new ApiError(400, "El monto debe ser mayor a cero");
     }
 
-    // Distribución FIFO + validación + inserción atómica en el RPC
+    // Distribución FIFO + validación + inserción atómica en el RPC, con la caja
+    // activa en la misma transacción (arqueo).
     const result = await documentoService.registrarAbono(
       tipo,
       id,
@@ -39,12 +40,8 @@ export const POST = withAuth(
       user.idTenant,
       user.id,
       user.idNegocio,
+      caja.id,
     );
-
-    // Vincular los abonos creados (1..N) con la caja activa, para arqueo.
-    if (result?.abonos?.length) {
-      await documentoService.setIdCaja(result.abonos, caja.id, user.idTenant, user.id);
-    }
 
     return NextResponse.json({ data: result });
   },

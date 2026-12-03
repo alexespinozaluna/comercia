@@ -93,7 +93,9 @@ export const PUT = withAuth<{ id: string }>(
     try {
       result = await documentoService.guardarVentaConItems(
         isNew ? 0 : idDoc,
-        { ...doc, IdTipoDocumento: TipoDoc.VENTA },
+        // Al crear, IdCaja viaja con el documento (el RPC lo inserta en la misma
+        // transacción); al modificar, el RPC no lo toca.
+        { ...doc, IdTipoDocumento: TipoDoc.VENTA, IdCaja: cajaActiva?.id ?? null },
         items ?? [],
         originalItemIds ?? [],
         user.idTenant,
@@ -106,12 +108,6 @@ export const PUT = withAuth<{ id: string }>(
         400,
         msg.includes("Descuadre de totales") ? "error: al conectarse al servidor" : msg,
       );
-    }
-
-    // Vincular venta nueva a la caja activa (para arqueo).
-    if (isNew && cajaActiva && result?.id) {
-      await documentoService.setIdCaja(result.id, cajaActiva.id, user.idTenant, user.id);
-      result.IdCaja = cajaActiva.id;
     }
 
     return NextResponse.json(isNew ? { data: result } : { ok: true });

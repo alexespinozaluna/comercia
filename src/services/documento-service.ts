@@ -87,6 +87,8 @@ function buildDocumentoJson(
     IdTipoDocumento: doc.IdTipoDocumento ?? TipoDoc.VENTA,
     Saldo: doc.bCredito ? doc.Total : 0,
     IdMetodoPago: doc.IdMetodoPago ?? null,
+    // Caja activa: el RPC la inserta con el documento (solo al crear).
+    IdCaja: doc.IdCaja ?? null,
   };
 }
 
@@ -360,6 +362,7 @@ export const documentoService = {
     idTenant: number,
     idUsuario: number,
     idNegocio: number | null = null,
+    idCaja: number | null = null,
   ): Promise<{ ok: boolean; abonos: number[]; no_distribuido: number }> {
     const { data, error } = await getSupabaseServer().rpc("registrar_abono_multi_item", {
       p_tipo: tipo,
@@ -371,6 +374,7 @@ export const documentoService = {
       p_id_tenant: idTenant,
       p_id_usuario: idUsuario,
       p_id_negocio: idNegocio,
+      p_id_caja: idCaja,
     });
 
     if (error) throw new Error(error.message);
@@ -680,26 +684,6 @@ export const documentoService = {
     return (data ?? []) as DeudaResumen[];
   },
 
-  /**
-   * Vincula uno o varios documentos a una caja (para arqueo). Filtra por
-   * tenant por seguridad y solo actualiza filas activas.
-   */
-  async setIdCaja(
-    idDocumento: number | number[],
-    idCaja: number,
-    tenantId: number,
-    idUsuario: number,
-  ): Promise<void> {
-    const ids = Array.isArray(idDocumento) ? idDocumento : [idDocumento];
-    if (ids.length === 0) return;
-    const { error } = await getSupabaseServer()
-      .from(TABLE)
-      .update(auditUpdate(idUsuario, { IdCaja: idCaja }))
-      .in("id", ids)
-      .eq("IdTenant", tenantId)
-      .eq("Estado", 1);
-    if (error) throw new Error(`Error vinculando IdCaja: ${error.message}`);
-  },
 
   /**
    * Corrige el método de pago de un documento (cuando se marcó el equivocado).
