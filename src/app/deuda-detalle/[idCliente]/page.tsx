@@ -96,7 +96,7 @@ export default function DeudaDetallePage({ params }: { params: Promise<{ idClien
         <h1 className="flex-1 min-w-0 font-bold text-base text-foreground uppercase truncate">
           {nomCliente}
         </h1>
-        {idCliente > 0 && (
+        {idCliente > 0 && !soloLectura && (
           <BotonCompartirDeuda
             idCliente={idCliente}
             nombreCliente={nomCliente}

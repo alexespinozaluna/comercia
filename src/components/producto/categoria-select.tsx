@@ -16,9 +16,11 @@ interface CategoriaSelectProps {
   value: number;
   onChange: (id: number) => void;
   className?: string;
+  /** false = solo elegir (sin crear/renombrar/borrar), p. ej. rol de solo lectura. */
+  editable?: boolean;
 }
 
-export function CategoriaSelect({ value, onChange, className }: CategoriaSelectProps) {
+export function CategoriaSelect({ value, onChange, className, editable = true }: CategoriaSelectProps) {
   const [open, setOpen] = useState(false);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [nuevoNombre, setNuevoNombre] = useState("");
@@ -134,7 +136,7 @@ export function CategoriaSelect({ value, onChange, className }: CategoriaSelectP
                   <Check className={cn("h-4 w-4 shrink-0", value === c.id ? "opacity-100 text-brand" : "opacity-0")} />
                   <span className="truncate">{c.Nombre}</span>
                 </button>
-                {!isSentinel && (
+                {editable && !isSentinel && (
                   <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                     <Button
                       size="icon"
@@ -159,6 +161,7 @@ export function CategoriaSelect({ value, onChange, className }: CategoriaSelectP
           })}
         </div>
 
+        {editable && (
         <div className="border-t border-border mt-1 pt-1.5 flex items-center gap-1">
           <Input
             value={nuevoNombre}
@@ -177,6 +180,7 @@ export function CategoriaSelect({ value, onChange, className }: CategoriaSelectP
             <Plus className="h-4 w-4 text-brand" />
           </Button>
         </div>
+        )}
       </PopoverContent>
     </Popover>
   );

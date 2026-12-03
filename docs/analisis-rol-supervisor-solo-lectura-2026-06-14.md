@@ -131,3 +131,34 @@ Supervisor acciones que fallarían. Se puede hacer **incremental**.
 2. Front: helpers en `permisos.ts` + visibilidad (app-shell + guards de
    config/usuarios a `puedeGestionar`, con escritura solo para ADMIN).
 3. Front: ocultar controles de escritura por página (incremental).
+
+---
+
+## Revisión 2026-12-03: controles de escritura que faltaban ocultar
+
+Se revisaron todos los archivos de UI que llaman a `apiPost`, `apiPut`, `apiDelete` o
+`apiPatch` y que no comprobaban `soloLectura`. Quedaban 3 huecos:
+
+| Dónde | Control | Corrección |
+|---|---|---|
+| `producto/datos/[[...id]]` | Botón "Ajustar Stock", que abre el formulario de baja | Se oculta con `!soloLectura` |
+| `producto/ajustes` | `?producto=` abría el formulario de baja automáticamente | El efecto no se ejecuta si `soloLectura` |
+| `components/producto/categoria-select.tsx` | Crear, renombrar y borrar categorías dentro del selector | Prop nueva `editable` (por defecto `true`); la página pasa `editable={!soloLectura}` |
+| `deuda-detalle/[idCliente]` | "Compartir deuda" (POST `/api/link-publico` crea un link y el SUPERVISOR recibía 403) | Se oculta con `!soloLectura` |
+
+**Revisados y sin cambios:**
+- **Autoservicio**, permitido con `allowReadOnly`: login, `/sesiones` y el cambio de
+  sucursal (`negocio-selector`).
+- **SUPERADMIN:** no aplica.
+- **Detalle de usuario `configuracion/usuarios/[id]`:** exige ADMIN exacto y la lista ya
+  oculta los enlaces.
+- **Ya cubiertos:** el corrector de método de pago (`canCorregirMetodo` incluye
+  `!soloLectura`) y el selector de cliente dentro de saldo a favor, que solo se abre desde
+  acciones ya ocultas.
+- **Pantallas de venta** (`/venta/nueva`, `/venta/nueva-movil`, `/venta-form`,
+  `/venta/editar-movil`): ningún botón visible para el SUPERVISOR lleva a ellas. Solo se
+  llega escribiendo la URL, y el backend bloquea el guardado. No se agregó una redirección
+  (YAGNI).
+
+Para acciones nuevas: usar `soloLectura` en la página o, si el permiso depende del
+grupo, `puedeEscribir(rol, PERMISOS.X)` de `lib/permisos.ts`.

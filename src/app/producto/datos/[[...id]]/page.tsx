@@ -127,7 +127,7 @@ export default function ProductoDatosPage({ params }: { params: Promise<{ id?: s
         {/* Categoría */}
         <div>
           <FieldLabel>Categoría</FieldLabel>
-          <CategoriaSelect value={idCategoria} onChange={setIdCategoria} />
+          <CategoriaSelect value={idCategoria} onChange={setIdCategoria} editable={!soloLectura} />
         </div>
 
         {/* Activo para venta */}
@@ -157,16 +157,18 @@ export default function ProductoDatosPage({ params }: { params: Promise<{ id?: s
           {isEdit ? (
             <div className="flex items-center gap-3 rounded-md bg-muted/50 border border-border px-3 py-2.5">
               <span className="text-sm font-semibold">{cantidad ?? "—"}</span>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="ml-auto gap-1.5"
-                onClick={() => router.push(`/producto/ajustes?producto=${id}`)}
-              >
-                <SlidersHorizontal className="h-4 w-4" />
-                Ajustar Stock
-              </Button>
+              {!soloLectura && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="ml-auto gap-1.5"
+                  onClick={() => router.push(`/producto/ajustes?producto=${id}`)}
+                >
+                  <SlidersHorizontal className="h-4 w-4" />
+                  Ajustar Stock
+                </Button>
+              )}
             </div>
           ) : (
             <Input

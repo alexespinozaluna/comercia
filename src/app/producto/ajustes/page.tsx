@@ -54,14 +54,14 @@ export default function AjustesPage() {
 
   // ?producto= (botón "Ajustar Stock" del detalle): abre el sheet de baja una vez.
   useEffect(() => {
-    if (!allowed) return;
+    if (!allowed || soloLectura) return;
     const pid = parseInt(new URLSearchParams(window.location.search).get("producto") ?? "", 10);
     if (Number.isFinite(pid) && pid > 0) {
       setInitialProductId(pid);
       setSheetMode("baja");
       setSheetOpen(true);
     }
-  }, [allowed]);
+  }, [allowed, soloLectura]);
 
   const { data, loading } = useResource(async () => {
     if (!allowed) {
