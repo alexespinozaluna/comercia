@@ -45,6 +45,13 @@ export const esSoloLectura = (rol?: string | null): boolean =>
   !!rol && ROLES_SOLO_LECTURA.includes(rol);
 
 /**
+ * ¿El rol puede **escribir** con este grupo de permisos? Misma política que
+ * `withAuth` (grupo + solo lectura) para mostrar/ocultar acciones en la UI.
+ */
+export const puedeEscribir = (rol: string | null | undefined, grupo: readonly string[]): boolean =>
+  !!rol && grupo.includes(rol) && !esSoloLectura(rol);
+
+/**
  * ¿El rol accede a las secciones de gestión/administración (ve lo mismo que el
  * ADMIN)? Incluye al SUPERVISOR (solo lectura). Para la UI: visibilidad, no
  * permiso de escritura.

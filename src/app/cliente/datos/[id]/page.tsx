@@ -33,7 +33,8 @@ import { LoadingState } from "@/components/shared/loading-state";
 import { Trash2, Plus, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { useAppStore } from "@/stores/app-store";
-import { esSoloLectura } from "@/lib/permisos";
+import { esSoloLectura, puedeEscribir, PERMISOS } from "@/lib/permisos";
+import { toastError } from "@/lib/toast-error";
 import { useGuardar } from "@/hooks/use-guardar";
 import { cn } from "@/lib/utils";
 
@@ -49,7 +50,10 @@ export default function ClienteDatosPage({ params }: { params: Promise<{ id: str
   const router = useRouter();
   const id = parseInt(use(params).id);
   const isEdit = id > 0;
-  const soloLectura = esSoloLectura(useAppStore((s) => s.authUser)?.rol);
+  const rol = useAppStore((s) => s.authUser)?.rol;
+  const soloLectura = esSoloLectura(rol);
+  // Mismo grupo que DELETE /api/clientes/[id] → en la práctica solo ADMIN.
+  const puedeEliminar = isEdit && puedeEscribir(rol, PERMISOS.ADMINISTRACION);
   const { saving, guardar } = useGuardar();
 
   const [nombre, setNombre] = useState("");
@@ -129,8 +133,9 @@ export default function ClienteDatosPage({ params }: { params: Promise<{ id: str
       useAppStore.getState().triggerRefresh();
       toast.success("Cliente eliminado");
       router.push("/cliente");
-    } catch {
-      toast.error("Error al eliminar cliente");
+    } catch (err) {
+      // Muestra el motivo del servidor (p. ej. "tiene documentos activos").
+      toastError(err, "Error al eliminar cliente");
     }
   };
 
@@ -296,7 +301,7 @@ export default function ClienteDatosPage({ params }: { params: Promise<{ id: str
         </Button>
       )}
 
-      {isEdit && id > 0 && (
+      {puedeEliminar && (
         <AlertDialog>
           <AlertDialogTrigger
             className={cn(

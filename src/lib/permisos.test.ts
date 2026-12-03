@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { PERMISOS } from "./permisos";
+import { PERMISOS, puedeEscribir } from "./permisos";
 import { ROLES_VALIDOS } from "@/types/usuario";
 
 describe("PERMISOS", () => {
@@ -25,5 +25,16 @@ describe("PERMISOS", () => {
     for (const grupo of Object.values(PERMISOS)) {
       expect(grupo).not.toContain("SUPERADMIN");
     }
+  });
+});
+
+describe("puedeEscribir", () => {
+  it("solo ADMIN escribe en ADMINISTRACION (SUPERVISOR es solo lectura)", () => {
+    expect(puedeEscribir("ADMIN", PERMISOS.ADMINISTRACION)).toBe(true);
+    expect(puedeEscribir("SUPERVISOR", PERMISOS.ADMINISTRACION)).toBe(false);
+    expect(puedeEscribir("CAJERO", PERMISOS.ADMINISTRACION)).toBe(false);
+  });
+  it("sin rol → no", () => {
+    expect(puedeEscribir(undefined, PERMISOS.CUALQUIER_OPERADOR)).toBe(false);
   });
 });

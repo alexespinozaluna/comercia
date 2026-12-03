@@ -67,42 +67,18 @@ export const PUT = withAuth<{ id: string }>(
 
 export const DELETE = withAuth<{ id: string }>(
   async (_req, { user, params }) => {
-    const idCliente = parseInt(params.id);
-
-    // Verificar que no tenga documentos activos
-    const { data: docs, error: docErr } = await getSupabaseServer()
-      .from("Documento")
-      .select("id")
-      .eq("IdCliente", idCliente)
-      .eq("IdTenant", user.idTenant)
-      .eq("Estado", 1)
-      .limit(1);
-
-    if (docErr) throw new ApiError(500, docErr.message);
-
-    if (docs && docs.length > 0) {
-      throw new ApiError(400, "No se puede eliminar: el cliente tiene documentos activos");
-    }
-
-    // Soft delete direcciones primero
-    const { error: dirDelErr } = await getSupabaseServer()
-      .from("ClienteDireccion")
-      .update(auditUpdate(user.id, { Estado: 0 }))
-      .eq("IdCliente", idCliente)
-      .eq("IdTenant", user.idTenant);
-
-    if (dirDelErr) {
-      console.error("DELETE /api/clientes/[id] direcciones error:", dirDelErr);
-    }
-
-    // Soft delete cliente
-    const { error } = await getSupabaseServer()
-      .from("Cliente")
-      .update(auditUpdate(user.id, { Estado: 0 }))
-      .eq("id", idCliente)
-      .eq("IdTenant", user.idTenant);
+    // Guard de documentos activos + soft-delete de direcciones y cliente en una
+    // sola transacción (RPC): o se borra todo o nada.
+    const { data, error } = await getSupabaseServer().rpc("eliminar_cliente_con_direcciones", {
+      p_id_cliente: parseInt(params.id),
+      p_id_tenant: user.idTenant,
+      p_id_usuario: user.id,
+    });
 
     if (error) throw new ApiError(500, error.message);
+
+    const result = data as { ok: boolean; code?: number; error?: string };
+    if (!result.ok) throw new ApiError(result.code ?? 400, result.error ?? "No se pudo eliminar");
 
     return NextResponse.json({ ok: true });
   },
