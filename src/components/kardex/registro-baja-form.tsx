@@ -5,7 +5,7 @@ import { Producto } from "@/types/database";
 import { apiGet } from "@/lib/api-client";
 import { useAppStore } from "@/stores/app-store";
 import { useGuardar } from "@/hooks/use-guardar";
-import { numToString, cantidadString } from "@/lib/format";
+import { numToString, cantidadString, toInputDate } from "@/lib/format";
 import {
   Command,
   CommandInput,
@@ -140,6 +140,7 @@ export function RegistroBajaForm({ open, onOpenChange, initialMode = "baja", ini
           Cantidad: cantidad,
           Motivo: motivo,
           Observacion: observacion.trim() || undefined,
+          FechaEmision: toInputDate(), // fecha local (el servidor está en UTC)
         }),
       });
       const data = await res.json();

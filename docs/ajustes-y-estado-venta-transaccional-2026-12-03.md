@@ -61,13 +61,18 @@ Se eliminaron `src/services/supabase-service.ts` y su test. Tenía `add`, `updat
 `add`. Estaba señalado en `auditoria-cumplimiento-reglas-2026-06-10.md` §2.5 y en
 `auditoria-solid-dry-2026-06-13.md`.
 
-## Pendiente menor (no corregido)
+## Fecha de emisión local (corregido)
 
-La `FechaEmision` del ajuste es la fecha **UTC** del servidor: antes salía de
-`new Date().toISOString()` y ahora de `NOW()`, con el mismo resultado. Un ajuste hecho
-de noche en Chile (después de las ~21:00) queda con la fecha del día siguiente. Para
-corregirlo, el formulario tendría que enviar la fecha local (`toInputDate()`), como ya
-hacen gastos y abonos.
+La `FechaEmision` del ajuste era la fecha **UTC** del servidor (`new Date().toISOString()` y
+después `NOW()`). Un ajuste hecho de noche en Chile (después de las ~21:00) quedaba con la
+fecha del día siguiente. **Corregido** en `20261203040000_ajuste_stock_fecha_local.sql`:
+- El formulario envía `FechaEmision: toInputDate()`, igual que gastos y abonos.
+- La ruta la exige.
+- La RPC la recibe en `p_fecha_emision`.
+
+El kardex (`ProductoMovimiento.Fecha`) sigue con `NOW()`: es un instante y se muestra en
+hora local. Había 2 ajustes y ninguno quedó con la fecha corrida, así que no hubo datos
+que corregir.
 
 ## Despliegue
 

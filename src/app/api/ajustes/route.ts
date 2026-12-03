@@ -17,6 +17,8 @@ interface AjusteBody {
   Cantidad: number;
   Motivo: string;
   Observacion?: string;
+  /** Fecha local del cliente ("YYYY-MM-DD"); el servidor está en UTC. */
+  FechaEmision: string;
 }
 
 /** Map baja motivo to TipoMovimiento ID */
@@ -55,7 +57,11 @@ export const POST = withAuth(
     }
 
     const body: AjusteBody = await req.json();
-    const { mode = "baja", IdProducto, Cantidad, Motivo, Observacion } = body;
+    const { mode = "baja", IdProducto, Cantidad, Motivo, Observacion, FechaEmision } = body;
+
+    if (!FechaEmision) {
+      throw new ApiError(400, "FechaEmision requerida");
+    }
 
     if (!IdProducto || IdProducto <= 0) {
       throw new ApiError(400, "Producto requerido");
@@ -82,6 +88,7 @@ export const POST = withAuth(
         mode === "inventario" ? TIPO_MOVIMIENTO.INVENTARIO_FISICO : getTipoMovimientoForBaja(Motivo),
       p_motivo: Motivo,
       p_observacion: Observacion ?? null,
+      p_fecha_emision: FechaEmision,
     });
 
     if (error) throw new ApiError(500, error.message);
