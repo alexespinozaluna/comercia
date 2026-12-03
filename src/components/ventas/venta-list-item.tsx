@@ -1,7 +1,7 @@
 import { Documento } from "@/types/database";
 import { numToString, tiempoRelativo, extraerIniciales, sbsLeft } from "@/lib/format";
 import { TipoDoc, esEgreso, NOMBRE_TIPO_DOC } from "@/lib/tipo-documento";
-import { labelFormaVenta } from "@/lib/terminologia";
+import { labelFormaVenta, t } from "@/lib/terminologia";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -12,9 +12,11 @@ interface VentaListItemProps {
 const TONO = {
   gasto: "bg-destructive/10 text-destructive",
   favor: "bg-violet-50 text-violet-700 dark:bg-violet-950/30 dark:text-violet-400",
-  abono: "bg-sky-50 text-sky-700 dark:bg-sky-950/30 dark:text-sky-400",
   deuda: "bg-brand-surface text-brand-dark",
-  pagado: "bg-success/10 text-success",
+  // Con borde (sin relleno): ya pagados. El relleno de deuda marca lo pendiente.
+  pagado: "border border-success/40 text-success",
+  deudaPagada: "border border-brand/40 text-brand-dark",
+  abono: "border border-sky-600/40 text-sky-700 dark:text-sky-400",
 };
 
 /** Etiqueta y color (avatar + badge) según el tipo de documento. */
@@ -29,6 +31,10 @@ function estiloDocumento(venta: Documento): { label: string; tono: string } {
     case TipoDoc.ABONO:
       return { label: NOMBRE_TIPO_DOC[TipoDoc.ABONO], tono: TONO.abono };
     default:
+      // Crédito ya saldado con abonos: deja de ser deuda pendiente.
+      if (venta.bCredito && Number(venta.Saldo) === 0) {
+        return { label: t("ventaDeudaPagada"), tono: TONO.deudaPagada };
+      }
       return {
         label: labelFormaVenta(venta.bCredito),
         tono: venta.bCredito ? TONO.deuda : TONO.pagado,

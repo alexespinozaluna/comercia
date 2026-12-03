@@ -9,6 +9,8 @@ const DEFAULTS = {
   ventaPagada: "Pagado",
   /** Venta que deja saldo pendiente (bCredito = true). */
   ventaDeuda: "Deuda",
+  /** Venta a crédito ya saldada con abonos (bCredito = true, Saldo = 0). */
+  ventaDeudaPagada: "Deuda pagada",
 } as const;
 
 export type Terminos = typeof DEFAULTS;
