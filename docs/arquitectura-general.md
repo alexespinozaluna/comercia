@@ -66,7 +66,6 @@ src/
     utils.ts                    # cn() para Tailwind
 
   services/
-    supabase-service.ts         # CRUD genérico
     producto-service.ts          # CRUD Producto
     cliente-service.ts           # CRUD Cliente + direcciones (master-detail)
     documento-service.ts         # CRUD Documento + items (master-detail con rollback)
@@ -83,8 +82,11 @@ src/
 
 ## Patrones clave
 
-### CRUD genérico
-`supabase-service.ts` provee `getAll`, `getById`, `add`, `update`, `deleteItem` para cualquier tabla. Los servicios específicos delegan a estas funciones.
+### Escrituras
+Ya no hay CRUD genérico (`supabase-service.ts` se eliminó el 2026-12-03: operaba por `id`
+sin filtrar tenant y no tenía uso). Cada servicio filtra por `IdTenant`, y las escrituras
+de varias tablas van en RPCs transaccionales (`guardar_venta_con_items`,
+`registrar_ajuste_stock`, `cambiar_estado_venta`, `eliminar_cliente_con_direcciones`, …).
 
 ### Master-detail con diff
 `cliente-service` y `documento-service` implementan el patrón diff-based:

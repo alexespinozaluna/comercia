@@ -1,6 +1,5 @@
 import { Producto } from "@/types/database";
 import { getSupabaseServer } from "@/lib/supabase-server";
-import { add, update, deleteItem } from "./supabase-service";
 
 const TABLE = "Producto";
 
@@ -61,7 +60,4 @@ export const productoService = {
     return producto;
   },
 
-  add: (item: Partial<Producto>) => add<Producto>(TABLE, item),
-  update: (id: number, item: Partial<Producto>) => update<Producto>(TABLE, id, item),
-  delete: (id: number) => deleteItem(TABLE, id),
 };
