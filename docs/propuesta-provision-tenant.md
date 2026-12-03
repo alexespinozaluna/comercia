@@ -69,6 +69,10 @@ provisionar_tenant(
 ### 4. Endurecer multitenancy (fase 3d, ya pendiente)
 - Quitar `DEFAULT 1` de `IdTenant` una vez exista la provisión, para que un
   olvido **falle** en vez de contaminar el tenant 1.
+  ✅ **Hecho 2026-12-03** — migración `20261203020000_quitar_defaults_tenant_usuario.sql`:
+  quita el DEFAULT de toda columna `IdTenant` / `IdUsuario*` (recorre el catálogo). El
+  único que dependía del default era la **app MAUI antigua**, ya retirada. Se verificó que
+  todas las inserciones de la app (rutas, servicios, RPCs) envían `IdTenant`.
 
 ## Plan de ejecución
 1. **Migración** `provisionar_tenant` (RPC) + bootstrap del tenant de sistema y
