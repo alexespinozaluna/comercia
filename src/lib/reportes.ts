@@ -1,5 +1,12 @@
 import { Documento } from "@/types/database";
-import { TipoDoc, esEgreso, NOMBRE_TIPO_DOC } from "@/lib/tipo-documento";
+import {
+  TipoDoc,
+  esEgreso,
+  afectaCaja,
+  generaDeuda,
+  signoTipoDoc,
+  NOMBRE_TIPO_DOC,
+} from "@/lib/tipo-documento";
 
 /** Totales generales del rango, estilo "lista Venta" de la home. */
 export interface TotalesIngresos {
@@ -232,4 +239,74 @@ export function agruparIngresosPorUsuario(docs: Documento[]): ReporteVentasUsuar
     });
 
   return { grupos, totales };
+}
+
+// =====================================================================
+// Vista "Cartola": movimientos de ingreso/salida con saldo acumulado
+// =====================================================================
+
+export interface MovimientoCartola {
+  id: number;
+  idTipo: number;
+  /** FechaEmision (DATE). */
+  fecha: string;
+  /** FechaCreacion (TIMESTAMPTZ): desempata el orden dentro del día. */
+  fechaCreacion: string;
+  tipo: string;
+  descripcion: string;
+  cliente: string | null;
+  metodo: string;
+  ingreso: number;
+  egreso: number;
+  /** Saldo acumulado del periodo tras este movimiento. */
+  saldo: number;
+}
+
+export interface Cartola {
+  movimientos: MovimientoCartola[];
+  ingresos: number;
+  egresos: number;
+  /** ingresos − egresos del periodo. */
+  saldo: number;
+}
+
+/**
+ * Cartola del periodo: solo documentos que mueven dinero (flags afectaCaja +
+ * signo ≠ 0). La venta a crédito NO entra (no hubo cobro; entra luego como
+ * abono). Orden cronológico (fecha de emisión, luego creación) y saldo
+ * acumulado desde 0 al inicio del periodo.
+ */
+export function construirCartola(docs: Documento[]): Cartola {
+  const ordenados = docs
+    .filter((d) => afectaCaja(d.IdTipoDocumento) && signoTipoDoc(d.IdTipoDocumento) !== 0)
+    .filter((d) => !(generaDeuda(d.IdTipoDocumento) && d.bCredito))
+    .sort(
+      (a, b) =>
+        a.FechaEmision.localeCompare(b.FechaEmision) ||
+        a.FechaCreacion.localeCompare(b.FechaCreacion) ||
+        a.id - b.id,
+    );
+
+  let ingresos = 0;
+  let egresos = 0;
+  const movimientos = ordenados.map((d): MovimientoCartola => {
+    const entra = signoTipoDoc(d.IdTipoDocumento) > 0;
+    if (entra) ingresos += d.Total;
+    else egresos += d.Total;
+    return {
+      id: d.id,
+      idTipo: d.IdTipoDocumento,
+      fecha: d.FechaEmision,
+      fechaCreacion: d.FechaCreacion,
+      tipo: NOMBRE_TIPO_DOC[d.IdTipoDocumento] ?? "—",
+      descripcion: d.Concepto?.trim() || d.Descripcion?.trim() || "",
+      cliente: d.Cliente?.Nombre?.trim() || null,
+      metodo: d.MetodoPago?.Nombre?.trim() || SIN_METODO,
+      ingreso: entra ? d.Total : 0,
+      egreso: entra ? 0 : d.Total,
+      saldo: ingresos - egresos,
+    };
+  });
+
+  return { movimientos, ingresos, egresos, saldo: ingresos - egresos };
 }
