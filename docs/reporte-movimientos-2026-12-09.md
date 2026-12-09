@@ -20,7 +20,7 @@ Usa el mismo `DateFilterBar` y la misma carga (`/api/ventas?fechaIni&fechaFin`);
 - Documentos con `afectaCaja` y `signo ≠ 0`: Venta, Abono, Saldo a favor (ingresos) y Gasto (salida).
 - **Excluidos**: venta a crédito (`generaDeuda && bCredito` — no hubo cobro; entra después como
   abono), Abono con saldo a favor (6) y Ajuste (5).
-- Diferencia con "Balance" de las otras vistas: la cartola **sí** cuenta el saldo a favor (4),
+- Diferencia con "Balance" de las otras vistas: esta vista **sí** cuenta el saldo a favor (4),
   porque es dinero recibido.
 
 ## Saldo inicial
