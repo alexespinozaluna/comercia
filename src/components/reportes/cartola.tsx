@@ -25,7 +25,7 @@ interface CartolaViewProps {
 /** Cartola del periodo: resumen, exportación y movimientos (más reciente primero) con saldo acumulado. */
 export function CartolaView({ cartola, periodo }: CartolaViewProps) {
   const router = useRouter();
-  const nombreArchivo = `cartola_${periodo.fechaInicio}_${periodo.fechaFin}`;
+  const nombreArchivo = `movimientos_${periodo.fechaInicio}_${periodo.fechaFin}`;
 
   return (
     <div className="space-y-2">

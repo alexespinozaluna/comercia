@@ -1,6 +1,9 @@
-# Reporte: vista "Cartola" (2026-12-09)
+# Reporte: vista "Movimientos" / cartola (2026-12-09)
 
-Tercera vista del toggle en `/reporte-ingresos` ("Por tipo" / "Por usuario" / **"Cartola"**).
+> En pantalla se llama **"Movimientos"** (botón corto **"Mov."**; PDF y archivo `movimientos_…`) (neutral entre países; "Estado de cuenta" se confunde
+> con la deuda por cliente). En el código sigue como `cartola` (`construirCartola`, `CartolaView`).
+
+Tercera vista del toggle en `/reporte-ingresos` ("Por tipo" / "Por usuario" / **"Mov."**).
 Usa el mismo `DateFilterBar` y la misma carga (`/api/ventas?fechaIni&fechaFin`); no hay API nueva.
 
 ## Qué muestra
@@ -26,7 +29,7 @@ El saldo acumulado parte en 0 al inicio del periodo. Se probó un saldo inicial 
 ## Exportar (`src/lib/exportar-cartola.ts`)
 - **Excel**: CSV (sin dependencias) con BOM UTF-8, separador `;` si el locale del negocio usa
   coma decimal (Excel en español) y montos sin separador de miles, para que Excel los lea
-  como número. Archivo `cartola_<desde>_<hasta>.csv`.
+  como número. Archivo `movimientos_<desde>_<hasta>.csv`.
 - **PDF**: `jspdf` + `jspdf-autotable`, cargados con import dinámico solo al exportar.
   Horizontal, título con el periodo, resumen y tabla.
 

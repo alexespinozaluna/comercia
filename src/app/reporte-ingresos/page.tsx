@@ -53,7 +53,7 @@ export default function ReporteIngresosPage() {
         {([
           ["tipo", "Por tipo"],
           ["usuario", "Por usuario"],
-          ["cartola", "Cartola"],
+          ["cartola", "Mov."],
         ] as const).map(([v, label]) => (
           <button
             key={v}

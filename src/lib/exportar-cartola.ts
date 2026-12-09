@@ -63,7 +63,7 @@ export async function exportarCartolaPdf(
   ]);
   const pdf = new jsPDF({ orientation: "landscape" });
   pdf.setFontSize(14);
-  pdf.text(`Cartola · ${periodo}`, 14, 15);
+  pdf.text(`Movimientos · ${periodo}`, 14, 15);
   pdf.setFontSize(10);
   pdf.text(
     `Ingresos ${numToString(cartola.ingresos)}   Salidas ${numToString(cartola.egresos)}   Saldo ${numToString(cartola.saldo)}`,
