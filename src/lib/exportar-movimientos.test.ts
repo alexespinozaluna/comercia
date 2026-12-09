@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { cartolaCsv } from "./exportar-cartola";
-import type { Cartola } from "./reportes";
+import { movimientosCsv } from "./exportar-movimientos";
+import type { ReporteMovimientos } from "./reportes";
 
-const cartola: Cartola = {
+const reporte: ReporteMovimientos = {
   movimientos: [
     {
       id: 2, idTipo: 3, fecha: "2026-12-02", fechaCreacion: "2026-12-02T15:00:00Z", tipo: "Gasto",
@@ -14,16 +14,16 @@ const cartola: Cartola = {
   saldo: 8500,
 };
 
-describe("cartolaCsv", () => {
+describe("movimientosCsv", () => {
   it("es-CL: BOM, separador ; , coma decimal sin miles y escapa comillas", () => {
-    const [cab, fila] = cartolaCsv(cartola, "es-CL", 2).replace("﻿", "").split("\r\n");
+    const [cab, fila] = movimientosCsv(reporte, "es-CL", 2).replace("﻿", "").split("\r\n");
     expect(cab).toBe("Fecha;Tipo;Descripción;Cliente;Método;Ingreso;Salida;Saldo");
     expect(fila).toBe('02/12/26;Gasto;"Luz; ""dic""";;Efectivo;;1500,50;8500,00');
-    expect(cartolaCsv(cartola, "es-CL", 0).startsWith("﻿")).toBe(true);
+    expect(movimientosCsv(reporte, "es-CL", 0).startsWith("﻿")).toBe(true);
   });
 
   it("en-US: separador , y punto decimal", () => {
-    const fila = cartolaCsv(cartola, "en-US", 0).split("\r\n")[1];
+    const fila = movimientosCsv(reporte, "en-US", 0).split("\r\n")[1];
     expect(fila).toBe('02/12/26,Gasto,"Luz; ""dic""",,Efectivo,,1501,8500');
   });
 });

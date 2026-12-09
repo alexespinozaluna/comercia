@@ -6,18 +6,18 @@ import { Documento } from "@/types/database";
 import { apiGet } from "@/lib/api-client";
 import { useResource } from "@/hooks/use-resource";
 import { rangoDe, type Periodo } from "@/lib/date-utils";
-import { agruparPorTipoDocumento, agruparIngresosPorUsuario, construirCartola } from "@/lib/reportes";
+import { agruparPorTipoDocumento, agruparIngresosPorUsuario, construirMovimientos } from "@/lib/reportes";
 import { useAppStore } from "@/stores/app-store";
 import { DateFilterBar } from "@/components/ventas/date-filter-bar";
 import { CollapsibleReportCard } from "@/components/reportes/collapsible-report-card";
 import { TotalesIngresosCards } from "@/components/reportes/totales-ingresos";
-import { CartolaView } from "@/components/reportes/cartola";
+import { MovimientosView } from "@/components/reportes/movimientos";
 import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
 import { EmptyState } from "@/components/shared/empty-state";
 import { cn } from "@/lib/utils";
 
-type Vista = "tipo" | "usuario" | "cartola";
+type Vista = "tipo" | "usuario" | "movimientos";
 
 export default function ReporteIngresosPage() {
   const router = useRouter();
@@ -32,7 +32,7 @@ export default function ReporteIngresosPage() {
   // Misma carga de datos; solo cambia la agrupación según la vista elegida.
   const porTipo = useMemo(() => agruparPorTipoDocumento(data ?? []), [data]);
   const porUsuario = useMemo(() => agruparIngresosPorUsuario(data ?? []), [data]);
-  const cartola = useMemo(() => construirCartola(data ?? []), [data]);
+  const reporte = useMemo(() => construirMovimientos(data ?? []), [data]);
 
   const totales = vista === "tipo" ? porTipo.totales : porUsuario.totales;
   const vacio =
@@ -40,7 +40,7 @@ export default function ReporteIngresosPage() {
       ? porTipo.grupos.length === 0
       : vista === "usuario"
         ? porUsuario.grupos.length === 0
-        : cartola.movimientos.length === 0;
+        : reporte.movimientos.length === 0;
 
   return (
     <div className="space-y-3 mx-auto w-full max-w-lg lg:max-w-5xl">
@@ -48,12 +48,12 @@ export default function ReporteIngresosPage() {
 
       <DateFilterBar value={periodo} onChange={setPeriodo} />
 
-      {/* Toggle de vista: por tipo / por usuario / cartola */}
+      {/* Toggle de vista: por tipo / por usuario / movimientos */}
       <div className="flex gap-1 rounded-lg bg-muted/60 p-1 sm:max-w-sm">
         {([
           ["tipo", "Por tipo"],
           ["usuario", "Por usuario"],
-          ["cartola", "Mov."],
+          ["movimientos", "Mov."],
         ] as const).map(([v, label]) => (
           <button
             key={v}
@@ -79,8 +79,8 @@ export default function ReporteIngresosPage() {
           title="Sin movimientos"
           description="No hay ventas ni abonos en el rango seleccionado."
         />
-      ) : vista === "cartola" ? (
-        <CartolaView cartola={cartola} periodo={periodo} />
+      ) : vista === "movimientos" ? (
+        <MovimientosView reporte={reporte} periodo={periodo} />
       ) : (
         <>
           {/* Gastos se muestra siempre (ambas vistas). */}

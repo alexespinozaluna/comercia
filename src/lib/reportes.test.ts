@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   agruparPorTipoDocumento,
   agruparIngresosPorUsuario,
-  construirCartola,
+  construirMovimientos,
   SIN_METODO,
   SIN_USUARIO,
 } from "./reportes";
@@ -166,12 +166,12 @@ describe("agruparIngresosPorUsuario", () => {
   });
 });
 
-describe("construirCartola", () => {
+describe("construirMovimientos", () => {
   const mov = (id: number, tipo: number, total: number, fecha: string, creacion: string, bCredito = false) =>
     ({ ...doc(tipo, total, { bCredito }), id, FechaEmision: fecha, FechaCreacion: creacion }) as Documento;
 
   it("acumula en orden cronológico y lista del más reciente al más antiguo", () => {
-    const c = construirCartola([
+    const c = construirMovimientos([
       mov(3, TipoDoc.GASTO, 300, "2026-12-02", "2026-12-02T15:00:00Z"),
       mov(2, TipoDoc.ABONO, 200, "2026-12-01", "2026-12-01T18:00:00Z"),
       mov(1, TipoDoc.VENTA, 1000, "2026-12-01", "2026-12-01T12:00:00Z"),
@@ -184,7 +184,7 @@ describe("construirCartola", () => {
   });
 
   it("excluye venta a crédito, abono con saldo a favor y ajustes (no mueven dinero)", () => {
-    const c = construirCartola([
+    const c = construirMovimientos([
       mov(1, TipoDoc.VENTA, 500, "2026-12-01", "2026-12-01T12:00:00Z", true),
       mov(2, TipoDoc.ABONO_FAVOR, 100, "2026-12-01", "2026-12-01T13:00:00Z"),
       mov(3, TipoDoc.AJUSTE, 80, "2026-12-01", "2026-12-01T14:00:00Z"),

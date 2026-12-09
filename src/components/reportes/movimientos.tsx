@@ -3,9 +3,9 @@
 import { useRouter } from "next/navigation";
 import { ArrowDownLeft, ArrowUpRight, FileSpreadsheet, FileText } from "lucide-react";
 import { numToString, fechaCortaHora } from "@/lib/format";
-import { type Cartola, SIN_METODO } from "@/lib/reportes";
+import { type ReporteMovimientos, SIN_METODO } from "@/lib/reportes";
 import { etiquetaPeriodo, type Periodo } from "@/lib/date-utils";
-import { exportarCartolaExcel, exportarCartolaPdf } from "@/lib/exportar-cartola";
+import { exportarMovimientosExcel, exportarMovimientosPdf } from "@/lib/exportar-movimientos";
 import { toastError } from "@/lib/toast-error";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -17,20 +17,20 @@ const RESUMEN = [
   { key: "saldo", title: "Saldo final", color: "text-foreground" },
 ] as const;
 
-interface CartolaViewProps {
-  cartola: Cartola;
+interface MovimientosViewProps {
+  reporte: ReporteMovimientos;
   periodo: Periodo;
 }
 
-/** Cartola del periodo: resumen, exportación y movimientos (más reciente primero) con saldo acumulado. */
-export function CartolaView({ cartola, periodo }: CartolaViewProps) {
+/** Movimientos del periodo: resumen, exportación y movimientos (más reciente primero) con saldo acumulado. */
+export function MovimientosView({ reporte, periodo }: MovimientosViewProps) {
   const router = useRouter();
   const nombreArchivo = `movimientos_${periodo.fechaInicio}_${periodo.fechaFin}`;
 
   return (
     <div className="space-y-2">
       <div className="flex justify-end gap-2">
-        <Button variant="outline" size="sm" onClick={() => exportarCartolaExcel(cartola, nombreArchivo)}>
+        <Button variant="outline" size="sm" onClick={() => exportarMovimientosExcel(reporte, nombreArchivo)}>
           <FileSpreadsheet className="h-4 w-4" />
           Excel
         </Button>
@@ -38,7 +38,7 @@ export function CartolaView({ cartola, periodo }: CartolaViewProps) {
           variant="outline"
           size="sm"
           onClick={() =>
-            exportarCartolaPdf(cartola, nombreArchivo, etiquetaPeriodo(periodo)).catch((e) =>
+            exportarMovimientosPdf(reporte, nombreArchivo, etiquetaPeriodo(periodo)).catch((e) =>
               toastError(e, "No se pudo generar el PDF"),
             )
           }
@@ -53,14 +53,14 @@ export function CartolaView({ cartola, periodo }: CartolaViewProps) {
           <div key={key} className="bg-white dark:bg-card rounded-md p-2 ring-1 ring-border/50 shadow-sm">
             <div className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">{title}</div>
             <div className={cn("text-[13px] sm:text-[15px] font-extrabold tabular-nums", color)}>
-              {numToString(cartola[key])}
+              {numToString(reporte[key])}
             </div>
           </div>
         ))}
       </div>
 
       <ul className="bg-white dark:bg-card rounded-md ring-1 ring-border/50 shadow-sm divide-y divide-border/60">
-        {cartola.movimientos.map((m) => {
+        {reporte.movimientos.map((m) => {
           const entra = m.egreso === 0;
           const Icon = entra ? ArrowDownLeft : ArrowUpRight;
           const detalle = [m.tipo, m.metodo !== SIN_METODO ? m.metodo : null, m.cliente]

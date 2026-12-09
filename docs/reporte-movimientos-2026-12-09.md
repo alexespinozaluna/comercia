@@ -1,7 +1,8 @@
-# Reporte: vista "Movimientos" / cartola (2026-12-09)
+# Reporte: vista "Movimientos" (2026-12-09)
 
-> En pantalla se llama **"Movimientos"** (botón corto **"Mov."**; PDF y archivo `movimientos_…`) (neutral entre países; "Estado de cuenta" se confunde
-> con la deuda por cliente). En el código sigue como `cartola` (`construirCartola`, `CartolaView`).
+> En pantalla se llama **"Movimientos"** (botón corto **"Mov."**; PDF y archivo `movimientos_…`) (neutral entre países; "Cartola" es solo chileno y
+> "Estado de cuenta" se confunde con la deuda por cliente). Antes se llamó "Cartola"; el código
+> también se renombró (`construirMovimientos`, `MovimientosView`, `exportar-movimientos.ts`).
 
 Tercera vista del toggle en `/reporte-ingresos` ("Por tipo" / "Por usuario" / **"Mov."**).
 Usa el mismo `DateFilterBar` y la misma carga (`/api/ventas?fechaIni&fechaFin`); no hay API nueva.
@@ -26,7 +27,7 @@ Usa el mismo `DateFilterBar` y la misma carga (`/api/ventas?fechaIni&fechaFin`);
 El saldo acumulado parte en 0 al inicio del periodo. Se probó un saldo inicial calculado en BD
 (`fn_cartola_saldo_inicial`) y se descartó por ahora a pedido del usuario (2026-12-09).
 
-## Exportar (`src/lib/exportar-cartola.ts`)
+## Exportar (`src/lib/exportar-movimientos.ts`)
 - **Excel**: CSV (sin dependencias) con BOM UTF-8, separador `;` si el locale del negocio usa
   coma decimal (Excel en español) y montos sin separador de miles, para que Excel los lea
   como número. Archivo `movimientos_<desde>_<hasta>.csv`.
@@ -34,7 +35,7 @@ El saldo acumulado parte en 0 al inicio del periodo. Se probó un saldo inicial 
   Horizontal, título con el periodo, resumen y tabla.
 
 ## Código
-- `construirCartola(docs)` en `src/lib/reportes.ts` (+ tests en `reportes.test.ts`).
-- `cartolaCsv` / `exportarCartolaExcel` / `exportarCartolaPdf` en `src/lib/exportar-cartola.ts`
+- `construirMovimientos(docs)` en `src/lib/reportes.ts` (+ tests en `reportes.test.ts`).
+- `movimientosCsv` / `exportarMovimientosExcel` / `exportarMovimientosPdf` en `src/lib/exportar-movimientos.ts`
   (+ tests de CSV).
-- `CartolaView` en `src/components/reportes/cartola.tsx`.
+- `MovimientosView` en `src/components/reportes/movimientos.tsx`.

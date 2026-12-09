@@ -242,10 +242,10 @@ export function agruparIngresosPorUsuario(docs: Documento[]): ReporteVentasUsuar
 }
 
 // =====================================================================
-// Vista "Cartola": movimientos de ingreso/salida con saldo acumulado
+// Vista "Movimientos": movimientos de ingreso/salida con saldo acumulado
 // =====================================================================
 
-export interface MovimientoCartola {
+export interface Movimiento {
   id: number;
   idTipo: number;
   /** FechaEmision (DATE). */
@@ -262,9 +262,9 @@ export interface MovimientoCartola {
   saldo: number;
 }
 
-export interface Cartola {
+export interface ReporteMovimientos {
   /** Del más reciente al más antiguo. */
-  movimientos: MovimientoCartola[];
+  movimientos: Movimiento[];
   ingresos: number;
   egresos: number;
   /** ingresos − egresos del periodo. */
@@ -272,13 +272,13 @@ export interface Cartola {
 }
 
 /**
- * Cartola del periodo: solo documentos que mueven dinero (flags afectaCaja +
+ * Movimientos del periodo: solo documentos que mueven dinero (flags afectaCaja +
  * signo ≠ 0). La venta a crédito NO entra (no hubo cobro; entra luego como
  * abono). El saldo se acumula desde 0 en orden cronológico (fecha de
  * emisión, luego creación); la lista se entrega del más reciente al más
  * antiguo.
  */
-export function construirCartola(docs: Documento[]): Cartola {
+export function construirMovimientos(docs: Documento[]): ReporteMovimientos {
   const ordenados = docs
     .filter((d) => afectaCaja(d.IdTipoDocumento) && signoTipoDoc(d.IdTipoDocumento) !== 0)
     .filter((d) => !(generaDeuda(d.IdTipoDocumento) && d.bCredito))
@@ -291,7 +291,7 @@ export function construirCartola(docs: Documento[]): Cartola {
 
   let ingresos = 0;
   let egresos = 0;
-  const movimientos = ordenados.map((d): MovimientoCartola => {
+  const movimientos = ordenados.map((d): Movimiento => {
     const entra = signoTipoDoc(d.IdTipoDocumento) > 0;
     if (entra) ingresos += d.Total;
     else egresos += d.Total;
