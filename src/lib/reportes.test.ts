@@ -170,17 +170,25 @@ describe("construirCartola", () => {
   const mov = (id: number, tipo: number, total: number, fecha: string, creacion: string, bCredito = false) =>
     ({ ...doc(tipo, total, { bCredito }), id, FechaEmision: fecha, FechaCreacion: creacion }) as Documento;
 
-  it("ordena cronológicamente y acumula el saldo (ingresos − salidas)", () => {
-    const c = construirCartola([
-      mov(3, TipoDoc.GASTO, 300, "2026-12-02", "2026-12-02T15:00:00Z"),
-      mov(2, TipoDoc.ABONO, 200, "2026-12-01", "2026-12-01T18:00:00Z"),
-      mov(1, TipoDoc.VENTA, 1000, "2026-12-01", "2026-12-01T12:00:00Z"),
-      mov(4, TipoDoc.SALDO_FAVOR, 50, "2026-12-02", "2026-12-02T16:00:00Z"),
-    ]);
-    expect(c.movimientos.map((m) => m.id)).toEqual([1, 2, 3, 4]);
-    expect(c.movimientos.map((m) => m.saldo)).toEqual([1000, 1200, 900, 950]);
-    expect(c.movimientos[2]).toMatchObject({ ingreso: 0, egreso: 300 });
-    expect(c).toMatchObject({ ingresos: 1250, egresos: 300, saldo: 950 });
+  it("acumula en orden cronológico desde el saldo inicial y lista del más reciente al más antiguo", () => {
+    const c = construirCartola(
+      [
+        mov(3, TipoDoc.GASTO, 300, "2026-12-02", "2026-12-02T15:00:00Z"),
+        mov(2, TipoDoc.ABONO, 200, "2026-12-01", "2026-12-01T18:00:00Z"),
+        mov(1, TipoDoc.VENTA, 1000, "2026-12-01", "2026-12-01T12:00:00Z"),
+        mov(4, TipoDoc.SALDO_FAVOR, 50, "2026-12-02", "2026-12-02T16:00:00Z"),
+      ],
+      100,
+    );
+    expect(c.movimientos.map((m) => m.id)).toEqual([4, 3, 2, 1]);
+    expect(c.movimientos.map((m) => m.saldo)).toEqual([1050, 1000, 1300, 1100]);
+    expect(c.movimientos[1]).toMatchObject({ ingreso: 0, egreso: 300 });
+    expect(c).toMatchObject({ saldoInicial: 100, ingresos: 1250, egresos: 300, saldo: 1050 });
+  });
+
+  it("sin saldo inicial parte en 0", () => {
+    const c = construirCartola([mov(1, TipoDoc.VENTA, 70, "2026-12-01", "2026-12-01T15:00:00Z")]);
+    expect(c).toMatchObject({ saldoInicial: 0, saldo: 70 });
   });
 
   it("excluye venta a crédito, abono con saldo a favor y ajustes (no mueven dinero)", () => {

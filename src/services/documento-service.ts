@@ -187,6 +187,21 @@ export const documentoService = {
     return (data as Record<string, unknown>[]).map(reshapeVDocumento);
   },
 
+  /** Saldo de la cartola antes de `fecha` (fn_cartola_saldo_inicial). */
+  async getSaldoInicialCartola(
+    fecha: string,
+    tenantId: number,
+    negocioId?: number | null,
+  ): Promise<number> {
+    const { data, error } = await getSupabaseServer().rpc("fn_cartola_saldo_inicial", {
+      p_id_tenant: tenantId,
+      p_fecha: fecha,
+      p_id_negocio: negocioId ?? null,
+    });
+    if (error) throw new Error(`Error calculando saldo inicial: ${error.message}`);
+    return Number(data ?? 0);
+  },
+
   /**
    * Supuestas ventas duplicadas emitidas en el rango, cada una con su detalle.
    * Los items se piden solo para las ventas que quedaron en algún grupo.

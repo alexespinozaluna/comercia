@@ -258,25 +258,29 @@ export interface MovimientoCartola {
   metodo: string;
   ingreso: number;
   egreso: number;
-  /** Saldo acumulado del periodo tras este movimiento. */
+  /** Saldo acumulado (desde el saldo inicial) tras este movimiento. */
   saldo: number;
 }
 
 export interface Cartola {
+  /** Saldo antes del periodo (movimientos anteriores a su fecha de inicio). */
+  saldoInicial: number;
+  /** Del más reciente al más antiguo. */
   movimientos: MovimientoCartola[];
   ingresos: number;
   egresos: number;
-  /** ingresos − egresos del periodo. */
+  /** Saldo final: saldoInicial + ingresos − egresos. */
   saldo: number;
 }
 
 /**
  * Cartola del periodo: solo documentos que mueven dinero (flags afectaCaja +
  * signo ≠ 0). La venta a crédito NO entra (no hubo cobro; entra luego como
- * abono). Orden cronológico (fecha de emisión, luego creación) y saldo
- * acumulado desde 0 al inicio del periodo.
+ * abono). El saldo se acumula en orden cronológico (fecha de emisión, luego
+ * creación) partiendo de `saldoInicial`; la lista se entrega del más reciente
+ * al más antiguo.
  */
-export function construirCartola(docs: Documento[]): Cartola {
+export function construirCartola(docs: Documento[], saldoInicial = 0): Cartola {
   const ordenados = docs
     .filter((d) => afectaCaja(d.IdTipoDocumento) && signoTipoDoc(d.IdTipoDocumento) !== 0)
     .filter((d) => !(generaDeuda(d.IdTipoDocumento) && d.bCredito))
@@ -304,9 +308,15 @@ export function construirCartola(docs: Documento[]): Cartola {
       metodo: d.MetodoPago?.Nombre?.trim() || SIN_METODO,
       ingreso: entra ? d.Total : 0,
       egreso: entra ? 0 : d.Total,
-      saldo: ingresos - egresos,
+      saldo: saldoInicial + ingresos - egresos,
     };
   });
 
-  return { movimientos, ingresos, egresos, saldo: ingresos - egresos };
+  return {
+    saldoInicial,
+    movimientos: movimientos.reverse(),
+    ingresos,
+    egresos,
+    saldo: saldoInicial + ingresos - egresos,
+  };
 }

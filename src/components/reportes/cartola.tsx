@@ -7,27 +7,43 @@ import { type Cartola, SIN_METODO } from "@/lib/reportes";
 import { cn } from "@/lib/utils";
 
 const RESUMEN = [
+  { key: "saldoInicial", title: "Saldo inicial", color: "text-foreground" },
   { key: "ingresos", title: "Ingresos", color: "text-success" },
   { key: "egresos", title: "Salidas", color: "text-destructive" },
-  { key: "saldo", title: "Saldo", color: "text-brand-dark" },
+  { key: "saldo", title: "Saldo final", color: "text-brand-dark" },
 ] as const;
 
-/** Cartola del periodo: resumen + movimientos cronológicos con saldo acumulado. */
-export function CartolaView({ cartola }: { cartola: Cartola }) {
+interface CartolaViewProps {
+  cartola: Cartola;
+  /** No se pudo calcular el saldo inicial: los saldos parten en 0. */
+  saldoInicialError?: boolean;
+}
+
+/**
+ * Cartola del periodo: resumen + movimientos del más reciente al más antiguo,
+ * cada uno con el saldo acumulado; al final, la fila del saldo inicial.
+ */
+export function CartolaView({ cartola, saldoInicialError = false }: CartolaViewProps) {
   const router = useRouter();
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {RESUMEN.map(({ key, title, color }) => (
           <div key={key} className="bg-white dark:bg-card rounded-md p-2 ring-1 ring-border/50 shadow-sm">
             <div className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">{title}</div>
             <div className={cn("text-[13px] sm:text-[15px] font-extrabold tabular-nums", color)}>
-              {numToString(cartola[key])}
+              {key === "saldoInicial" && saldoInicialError ? "—" : numToString(cartola[key])}
             </div>
           </div>
         ))}
       </div>
+
+      {saldoInicialError && (
+        <p className="text-xs text-destructive">
+          No se pudo calcular el saldo inicial; los saldos parten en 0.
+        </p>
+      )}
 
       <ul className="bg-white dark:bg-card rounded-md ring-1 ring-border/50 shadow-sm divide-y divide-border/60">
         {cartola.movimientos.map((m) => {
@@ -68,6 +84,15 @@ export function CartolaView({ cartola }: { cartola: Cartola }) {
             </li>
           );
         })}
+        <li className="flex items-center justify-between px-3 py-2 text-sm text-muted-foreground">
+          <span>
+            Saldo inicial
+            {cartola.movimientos.length === 0 && " · sin movimientos en el periodo"}
+          </span>
+          <span className="tabular-nums font-medium">
+            {saldoInicialError ? "—" : numToString(cartola.saldoInicial)}
+          </span>
+        </li>
       </ul>
     </div>
   );
