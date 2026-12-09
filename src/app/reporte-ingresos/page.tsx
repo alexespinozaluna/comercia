@@ -32,24 +32,15 @@ export default function ReporteIngresosPage() {
   // Misma carga de datos; solo cambia la agrupación según la vista elegida.
   const porTipo = useMemo(() => agruparPorTipoDocumento(data ?? []), [data]);
   const porUsuario = useMemo(() => agruparIngresosPorUsuario(data ?? []), [data]);
-  // Saldo antes del periodo: solo se pide en la vista Cartola.
-  const { data: saldoInicial, loading: loadingSaldo, error: errorSaldo } = useResource(
-    () =>
-      vista === "cartola"
-        ? apiGet<number>(`/api/ventas/saldo-inicial?fecha=${periodo.fechaInicio}`)
-        : Promise.resolve(0),
-    [vista, periodo.fechaInicio, refreshCounter],
-  );
-  const cartola = useMemo(
-    () => construirCartola(data ?? [], saldoInicial ?? 0),
-    [data, saldoInicial],
-  );
+  const cartola = useMemo(() => construirCartola(data ?? []), [data]);
 
   const totales = vista === "tipo" ? porTipo.totales : porUsuario.totales;
-  // La cartola nunca está vacía: siempre muestra saldo inicial y final.
   const vacio =
-    (vista === "tipo" && porTipo.grupos.length === 0) ||
-    (vista === "usuario" && porUsuario.grupos.length === 0);
+    vista === "tipo"
+      ? porTipo.grupos.length === 0
+      : vista === "usuario"
+        ? porUsuario.grupos.length === 0
+        : cartola.movimientos.length === 0;
 
   return (
     <div className="space-y-3 mx-auto w-full max-w-lg lg:max-w-5xl">
@@ -81,7 +72,7 @@ export default function ReporteIngresosPage() {
         ))}
       </div>
 
-      {loading || (vista === "cartola" && loadingSaldo) ? (
+      {loading ? (
         <LoadingState variant="skeleton-detail" count={4} />
       ) : vacio ? (
         <EmptyState
@@ -89,7 +80,7 @@ export default function ReporteIngresosPage() {
           description="No hay ventas ni abonos en el rango seleccionado."
         />
       ) : vista === "cartola" ? (
-        <CartolaView cartola={cartola} saldoInicialError={!!errorSaldo} />
+        <CartolaView cartola={cartola} periodo={periodo} />
       ) : (
         <>
           {/* Gastos se muestra siempre (ambas vistas). */}

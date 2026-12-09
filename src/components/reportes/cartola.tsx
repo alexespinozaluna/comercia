@@ -1,49 +1,63 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, FileSpreadsheet, FileText } from "lucide-react";
 import { numToString, fechaCortaHora } from "@/lib/format";
 import { type Cartola, SIN_METODO } from "@/lib/reportes";
+import { etiquetaPeriodo, type Periodo } from "@/lib/date-utils";
+import { exportarCartolaExcel, exportarCartolaPdf } from "@/lib/exportar-cartola";
+import { toastError } from "@/lib/toast-error";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const RESUMEN = [
-  { key: "saldoInicial", title: "Saldo inicial", color: "text-foreground" },
   { key: "ingresos", title: "Ingresos", color: "text-success" },
   { key: "egresos", title: "Salidas", color: "text-destructive" },
-  { key: "saldo", title: "Saldo final", color: "text-brand-dark" },
+  // Neutro: el naranjo de marca se confundía con el rojo de Salidas.
+  { key: "saldo", title: "Saldo final", color: "text-foreground" },
 ] as const;
 
 interface CartolaViewProps {
   cartola: Cartola;
-  /** No se pudo calcular el saldo inicial: los saldos parten en 0. */
-  saldoInicialError?: boolean;
+  periodo: Periodo;
 }
 
-/**
- * Cartola del periodo: resumen + movimientos del más reciente al más antiguo,
- * cada uno con el saldo acumulado; al final, la fila del saldo inicial.
- */
-export function CartolaView({ cartola, saldoInicialError = false }: CartolaViewProps) {
+/** Cartola del periodo: resumen, exportación y movimientos (más reciente primero) con saldo acumulado. */
+export function CartolaView({ cartola, periodo }: CartolaViewProps) {
   const router = useRouter();
+  const nombreArchivo = `cartola_${periodo.fechaInicio}_${periodo.fechaFin}`;
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" size="sm" onClick={() => exportarCartolaExcel(cartola, nombreArchivo)}>
+          <FileSpreadsheet className="h-4 w-4" />
+          Excel
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() =>
+            exportarCartolaPdf(cartola, nombreArchivo, etiquetaPeriodo(periodo)).catch((e) =>
+              toastError(e, "No se pudo generar el PDF"),
+            )
+          }
+        >
+          <FileText className="h-4 w-4" />
+          PDF
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2">
         {RESUMEN.map(({ key, title, color }) => (
           <div key={key} className="bg-white dark:bg-card rounded-md p-2 ring-1 ring-border/50 shadow-sm">
             <div className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">{title}</div>
             <div className={cn("text-[13px] sm:text-[15px] font-extrabold tabular-nums", color)}>
-              {key === "saldoInicial" && saldoInicialError ? "—" : numToString(cartola[key])}
+              {numToString(cartola[key])}
             </div>
           </div>
         ))}
       </div>
-
-      {saldoInicialError && (
-        <p className="text-xs text-destructive">
-          No se pudo calcular el saldo inicial; los saldos parten en 0.
-        </p>
-      )}
 
       <ul className="bg-white dark:bg-card rounded-md ring-1 ring-border/50 shadow-sm divide-y divide-border/60">
         {cartola.movimientos.map((m) => {
@@ -84,15 +98,6 @@ export function CartolaView({ cartola, saldoInicialError = false }: CartolaViewP
             </li>
           );
         })}
-        <li className="flex items-center justify-between px-3 py-2 text-sm text-muted-foreground">
-          <span>
-            Saldo inicial
-            {cartola.movimientos.length === 0 && " · sin movimientos en el periodo"}
-          </span>
-          <span className="tabular-nums font-medium">
-            {saldoInicialError ? "—" : numToString(cartola.saldoInicial)}
-          </span>
-        </li>
       </ul>
     </div>
   );
