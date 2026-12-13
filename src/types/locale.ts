@@ -55,6 +55,25 @@ export const SIMBOLO_POR_LOCALE: Record<LocaleValido, string> = {
   "es-MX": "$",
 };
 
+// Código telefónico del país de cada locale (links wa.me).
+export const CODIGO_PAIS_POR_LOCALE: Record<LocaleValido, string> = {
+  "es-CL": "56",
+  "es-PE": "51",
+  "es-AR": "54",
+  "es-BO": "591",
+  "es-CO": "57",
+  "es-MX": "52",
+};
+
+/** Teléfono para wa.me: solo dígitos y con el código del país del negocio si no lo trae.
+ * "+56 9 3739 2804" → "56937392804"; "937392804" (es-CL) → "56937392804". */
+export function telefonoWhatsApp(raw: string | null | undefined, locale: string): string {
+  const tel = (raw ?? "").replace(/\D/g, "");
+  if (!tel) return "";
+  const codigo = CODIGO_PAIS_POR_LOCALE[esLocaleValido(locale) ? locale : DEFAULT_LOCALE];
+  return tel.startsWith(codigo) ? tel : `${codigo}${tel}`;
+}
+
 export const DEFAULT_SIMBOLO = "$";
 export const SIMBOLO_MAX_LEN = 8;
 

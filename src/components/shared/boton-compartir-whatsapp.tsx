@@ -5,6 +5,8 @@ import { MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { apiPost } from "@/lib/api-client";
 import { useGuardar } from "@/hooks/use-guardar";
+import { getLocale } from "@/lib/format";
+import { telefonoWhatsApp } from "@/types/locale";
 
 interface BotonCompartirWhatsAppProps {
   /** Recurso del link público (ver RUTAS_PUBLICAS en /api/link-publico). */
@@ -14,14 +16,6 @@ interface BotonCompartirWhatsAppProps {
   nroTelefono?: string | null;
   /** Mensaje a enviar con el link público generado. */
   mensaje: (link: string) => string;
-}
-
-// Normaliza a formato wa.me: solo dígitos, con código de país 56.
-// "+56937392804" → "56937392804" (quita +); "937392804" → "56937392804" (antepone 56).
-function normalizarTelefono(raw: string | null | undefined): string {
-  const tel = (raw ?? "").replace(/\D/g, "");
-  if (!tel) return "";
-  return tel.startsWith("56") ? tel : `56${tel}`;
 }
 
 /** Genera (o reutiliza) el link público del recurso y lo abre en WhatsApp con el mensaje. */
@@ -34,7 +28,7 @@ export function BotonCompartirWhatsApp({ tipoRecurso, idRecurso, nroTelefono, me
         tipoRecurso,
         idRecurso,
       });
-      const tel = normalizarTelefono(nroTelefono);
+      const tel = telefonoWhatsApp(nroTelefono, getLocale());
       const destino = tel ? `https://wa.me/${tel}` : "https://wa.me/";
       window.open(`${destino}?text=${encodeURIComponent(mensaje(url))}`, "_blank");
     } catch {

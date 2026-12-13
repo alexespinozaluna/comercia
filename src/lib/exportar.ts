@@ -67,11 +67,16 @@ export function tablaCsv(
   return "﻿" + lineas.join("\r\n");
 }
 
+/** Nombre de archivo válido en cualquier sistema: sin / \\ : * ? " < > | ni espacios. */
+export function nombreArchivoSeguro(nombre: string): string {
+  return nombre.trim().replace(/[\\/:*?"<>|\s]+/g, "_");
+}
+
 function descargar(blob: Blob, nombre: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = nombre;
+  a.download = nombreArchivoSeguro(nombre);
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -105,5 +110,5 @@ export async function exportarPdf(
     headStyles: { fillColor: [60, 60, 60] },
     columnStyles: Object.fromEntries(tabla.montos.map((i) => [i, { halign: "right" as const }])),
   });
-  pdf.save(`${nombreArchivo}.pdf`);
+  pdf.save(nombreArchivoSeguro(`${nombreArchivo}.pdf`));
 }

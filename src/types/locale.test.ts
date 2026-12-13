@@ -5,6 +5,7 @@ import {
   simboloEfectivo,
   DEFAULT_SIMBOLO,
   LOCALES_VALIDOS,
+  telefonoWhatsApp,
 } from "./locale";
 
 describe("esLocaleValido", () => {
@@ -40,5 +41,22 @@ describe("simboloEfectivo", () => {
   });
   it("locale desconocido usa el símbolo por defecto", () => {
     expect(simboloEfectivo(null, "en-US")).toBe(DEFAULT_SIMBOLO);
+  });
+});
+
+describe("telefonoWhatsApp", () => {
+  it("antepone el código del país del negocio si falta", () => {
+    expect(telefonoWhatsApp("9 3739 2804", "es-CL")).toBe("56937392804");
+    expect(telefonoWhatsApp("987654321", "es-PE")).toBe("51987654321");
+  });
+
+  it("respeta el código si ya viene y quita símbolos", () => {
+    expect(telefonoWhatsApp("+56 9 3739 2804", "es-CL")).toBe("56937392804");
+    expect(telefonoWhatsApp("+51 987 654 321", "es-PE")).toBe("51987654321");
+  });
+
+  it("vacío si no hay teléfono; locale desconocido usa el por defecto (Chile)", () => {
+    expect(telefonoWhatsApp(null, "es-CL")).toBe("");
+    expect(telefonoWhatsApp("937392804", "xx")).toBe("56937392804");
   });
 });

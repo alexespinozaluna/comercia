@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { tablaCsv, tablaEstadoCuenta, tablaMovimientos } from "./exportar";
+import { nombreArchivoSeguro, tablaCsv, tablaEstadoCuenta, tablaMovimientos } from "./exportar";
 import type { EstadoCuenta, ReporteMovimientos } from "./reportes";
 
 const reporte: ReporteMovimientos = {
@@ -56,5 +56,13 @@ describe("tablaCsv con encabezado", () => {
       "",
       "Fecha;Tipo;Descripción;Cliente;Método;Ingreso;Salida;Saldo",
     ]);
+  });
+});
+
+describe("nombreArchivoSeguro", () => {
+  it("reemplaza espacios y caracteres inválidos por _", () => {
+    expect(nombreArchivoSeguro("estado_cuenta_Juan Pérez / Hijo: S.A._2026-01-01")).toBe(
+      "estado_cuenta_Juan_Pérez_Hijo_S.A._2026-01-01",
+    );
   });
 });
