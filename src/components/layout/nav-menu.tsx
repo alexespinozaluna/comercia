@@ -16,7 +16,6 @@ import {
   BarChart3,
   Building2,
   Copy,
-  ReceiptText,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AuthUser } from "@/lib/auth-client";
@@ -33,7 +32,6 @@ const ALL_NAV: NavItem[] = [
   { href: "/", label: "Ventas", icon: LayoutDashboard, roles: ["ADMIN", "CAJERO", "VENDEDOR", "COBRANZA", "SUPERVISOR"], group: "principal" },
   { href: "/deuda", label: "Deudas", icon: CreditCard, roles: ["ADMIN", "CAJERO", "COBRANZA", "SUPERVISOR"], group: "principal" },
   { href: "/saldo-favor", label: "Saldo a favor", icon: PiggyBank, roles: ["ADMIN", "CAJERO", "COBRANZA", "SUPERVISOR"], group: "principal" },
-  { href: "/cliente/estado-cuenta", label: "Estado de cuenta", icon: ReceiptText, roles: ["ADMIN", "CAJERO", "VENDEDOR", "COBRANZA", "SUPERVISOR"], group: "gestion" },
   { href: "/cliente", label: "Clientes", icon: Users, roles: ["ADMIN", "CAJERO", "VENDEDOR", "COBRANZA", "SUPERVISOR"], group: "gestion" },
   { href: "/producto", label: "Inventario", icon: Package, roles: ["ADMIN", "CAJERO", "VENDEDOR", "SUPERVISOR"], group: "gestion" },
   { href: "/producto/ajustes", label: "Ajustes", icon: ArrowDownRight, roles: ["ADMIN", "SUPERVISOR"], group: "gestion" },
@@ -96,8 +94,8 @@ export function NavMenu({
   const gestion = ALL_NAV.filter(
     (item) => item.group === "gestion" && item.roles.includes(userRole)
   );
-  // Solo el ítem más específico queda activo: en /cliente/estado-cuenta no se
-  // marca también "Clientes" (ni "Inventario" en /producto/ajustes).
+  // Solo el ítem más específico queda activo: en /producto/ajustes no se marca
+  // también "Inventario".
   const activo = [...principal, ...gestion]
     .filter((item) => coincide(item.href, pathname))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;

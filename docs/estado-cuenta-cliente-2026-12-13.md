@@ -18,13 +18,6 @@ exactas del filtro, `textoDesdeHasta`) y resumen. En el Excel van como filas ant
 Tocar un movimiento abre `/venta-detalle/[id]`.
 
 ## Accesos
-- Menú lateral → **"Estado de cuenta"** (grupo Gestión, mismos roles que Clientes):
-  `/cliente/estado-cuenta` muestra la lista de clientes (`ListaClientes paraEstadoCuenta`) y
-  al tocar uno abre su estado de cuenta. La lista vive en `src/components/cliente/lista-clientes.tsx`
-  y la usan `/cliente` y esta página. Se quitó el modo `?select=true&returnTo=` de `/cliente`:
-  nadie lo usaba y no pasaba el cliente elegido.
-- El menú marca solo el ítem más específico (antes en `/cliente/estado-cuenta` se habría
-  marcado también "Clientes", y en `/producto/ajustes` también "Inventario").
 - Lista de clientes (`/cliente`): ícono de recibo a la derecha de cada fila (botón hermano de
   la fila, no anidado; oculto en modo "Seleccionar cliente").
 - Ficha del cliente (`/cliente/datos/[id]`): botón **"Estado de cuenta"** en el encabezado.
