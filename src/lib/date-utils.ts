@@ -13,7 +13,7 @@ import {
   subDays,
 } from "date-fns";
 import { es } from "date-fns/locale";
-import { parseDateOnly, toInputDate } from "@/lib/format";
+import { fechaString, parseDateOnly, toInputDate } from "@/lib/format";
 
 export const TIPOS_PERIODO = [
   { key: "Dia", label: "Día" },
@@ -95,6 +95,12 @@ export function etiquetaPeriodo(periodo: Periodo, hoy: Date = new Date()): strin
       return `${texto(inicio, patron)} – ${texto(fin, patron)}`;
     }
   }
+}
+
+/** "Desde 01/12/26 hasta 31/12/26": fechas exactas del periodo (encabezado de reportes exportados). */
+export function textoDesdeHasta(periodo: Periodo): string {
+  const f = (s: string) => fechaString(parseDateOnly(s));
+  return `Desde ${f(periodo.fechaInicio)} hasta ${f(periodo.fechaFin)}`;
 }
 
 function capitalizar(s: string): string {

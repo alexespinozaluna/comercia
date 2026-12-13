@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { diaSiguiente, etiquetaPeriodo, mesesDelAnio, moverPeriodo, rangoDe, type Periodo } from "./date-utils";
+import { diaSiguiente, etiquetaPeriodo, mesesDelAnio, moverPeriodo, rangoDe, textoDesdeHasta, type Periodo } from "./date-utils";
 
 const HOY = new Date(2026, 10, 26); // jueves 26 de noviembre de 2026
 
@@ -89,5 +89,13 @@ describe("diaSiguiente", () => {
     expect(diaSiguiente("2026-12-03")).toBe("2026-12-04");
     expect(diaSiguiente("2026-02-28")).toBe("2026-03-01");
     expect(diaSiguiente("2026-12-31")).toBe("2027-01-01");
+  });
+});
+
+describe("textoDesdeHasta", () => {
+  it("fechas exactas del periodo en dd/MM/yy", () => {
+    expect(textoDesdeHasta({ tipo: "Mes", fechaInicio: "2026-12-01", fechaFin: "2026-12-31" })).toBe(
+      "Desde 01/12/26 hasta 31/12/26",
+    );
   });
 });

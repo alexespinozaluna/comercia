@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { ReceiptText } from "lucide-react";
 import type { Documento } from "@/types/database";
 import { numToString, fechaCortaHora } from "@/lib/format";
-import { rangoDe, etiquetaPeriodo, type Periodo } from "@/lib/date-utils";
+import { rangoDe, type Periodo } from "@/lib/date-utils";
 import { construirEstadoCuenta, etiquetaSaldo, textoSaldo, SIN_METODO, type MovimientoCuenta } from "@/lib/reportes";
 import { tablaEstadoCuenta } from "@/lib/exportar";
 import { DateFilterBar } from "@/components/ventas/date-filter-bar";
@@ -39,8 +39,9 @@ export function EstadoCuentaView({ docs, nombreCliente, onSelect }: EstadoCuenta
 
       <BotonesExportar
         tabla={tablaEstadoCuenta(cuenta)}
-        nombreArchivo={`estado_cuenta_${nombreCliente}_${periodo.fechaInicio}_${periodo.fechaFin}`}
-        titulo={`Estado de cuenta · ${nombreCliente} · ${etiquetaPeriodo(periodo)}`}
+        periodo={periodo}
+        prefijoArchivo={`estado_cuenta_${nombreCliente}`}
+        titulo={`Estado de cuenta · ${nombreCliente}`}
         resumen={`Saldo anterior ${numToString(cuenta.saldoInicial)}   Cargos ${numToString(cuenta.cargos)}   Pagos ${numToString(cuenta.abonos)}   ${textoSaldo(cuenta.saldo)}`}
       />
 

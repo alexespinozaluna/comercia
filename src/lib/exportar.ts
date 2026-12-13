@@ -45,7 +45,12 @@ export function tablaEstadoCuenta(cuenta: EstadoCuenta): TablaExport {
  * decimal (Excel en español) y montos sin separador de miles para que Excel
  * los lea como número.
  */
-export function tablaCsv(tabla: TablaExport, locale = getLocale(), decimales = getDecimales()): string {
+export function tablaCsv(
+  tabla: TablaExport,
+  encabezado: string[] = [],
+  locale = getLocale(),
+  decimales = getDecimales(),
+): string {
   const comaDecimal = (1.5).toLocaleString(locale).includes(",");
   const sep = comaDecimal ? ";" : ",";
   const monto = (n: number) =>
@@ -56,7 +61,9 @@ export function tablaCsv(tabla: TablaExport, locale = getLocale(), decimales = g
     });
   const celda = (v: string) =>
     v.includes(sep) || /["\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
-  const lineas = [tabla.columnas, ...tabla.filas(monto)].map((f) => f.map(celda).join(sep));
+  // Encabezado (título, periodo, resumen) una línea por fila y una en blanco antes de la tabla.
+  const previas = encabezado.length ? [...encabezado.map((l) => [l]), []] : [];
+  const lineas = [...previas, tabla.columnas, ...tabla.filas(monto)].map((f) => f.map(celda).join(sep));
   return "﻿" + lineas.join("\r\n");
 }
 
@@ -69,28 +76,29 @@ function descargar(blob: Blob, nombre: string): void {
   URL.revokeObjectURL(url);
 }
 
-export function exportarExcel(tabla: TablaExport, nombreArchivo: string): void {
-  descargar(new Blob([tablaCsv(tabla)], { type: "text/csv;charset=utf-8" }), `${nombreArchivo}.csv`);
+export function exportarExcel(tabla: TablaExport, nombreArchivo: string, encabezado: string[]): void {
+  descargar(new Blob([tablaCsv(tabla, encabezado)], { type: "text/csv;charset=utf-8" }), `${nombreArchivo}.csv`);
 }
 
-/** PDF con título, línea de resumen y tabla. jsPDF se carga solo al exportar (no pesa en el bundle de la página). */
+/** PDF con encabezado (1.ª línea como título) y tabla. jsPDF se carga solo al exportar (no pesa en el bundle de la página). */
 export async function exportarPdf(
   tabla: TablaExport,
   nombreArchivo: string,
-  titulo: string,
-  resumen: string,
+  encabezado: string[],
 ): Promise<void> {
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([
     import("jspdf"),
     import("jspdf-autotable"),
   ]);
   const pdf = new jsPDF({ orientation: "landscape" });
-  pdf.setFontSize(14);
-  pdf.text(titulo, 14, 15);
-  pdf.setFontSize(10);
-  pdf.text(resumen, 14, 22);
+  let y = 15;
+  encabezado.forEach((linea, i) => {
+    pdf.setFontSize(i === 0 ? 14 : 10);
+    pdf.text(linea, 14, y);
+    y += i === 0 ? 7 : 5;
+  });
   autoTable(pdf, {
-    startY: 27,
+    startY: y,
     head: [tabla.columnas],
     body: tabla.filas((n) => numToString(n)),
     styles: { fontSize: 8 },

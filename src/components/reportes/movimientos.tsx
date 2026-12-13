@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { numToString, fechaCortaHora } from "@/lib/format";
 import { type ReporteMovimientos, SIN_METODO } from "@/lib/reportes";
-import { etiquetaPeriodo, type Periodo } from "@/lib/date-utils";
+import type { Periodo } from "@/lib/date-utils";
 import { tablaMovimientos } from "@/lib/exportar";
 import { BotonesExportar } from "@/components/reportes/botones-exportar";
 import { ResumenMontos } from "@/components/reportes/resumen-montos";
@@ -23,8 +23,9 @@ export function MovimientosView({ reporte, periodo }: MovimientosViewProps) {
     <div className="space-y-2">
       <BotonesExportar
         tabla={tablaMovimientos(reporte)}
-        nombreArchivo={`movimientos_${periodo.fechaInicio}_${periodo.fechaFin}`}
-        titulo={`Movimientos · ${etiquetaPeriodo(periodo)}`}
+        periodo={periodo}
+        prefijoArchivo="movimientos"
+        titulo="Movimientos"
         resumen={`Ingresos ${numToString(reporte.ingresos)}   Salidas ${numToString(reporte.egresos)}   Saldo ${numToString(reporte.saldo)}`}
       />
 

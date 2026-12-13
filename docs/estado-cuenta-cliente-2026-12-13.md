@@ -12,7 +12,9 @@ del cliente en el periodo elegido, con **saldo acumulado**, del más reciente al
 ## Exportar
 Botones **Excel** (CSV) y **PDF**, iguales a los de "Movimientos". Columnas: Fecha, Tipo,
 Descripción, Método, Cargo, Abono, Saldo (con signo: positivo = debe, negativo = a favor).
-El PDF lleva título con cliente y periodo y la línea de resumen.
+Excel y PDF llevan el mismo encabezado: título, **"Desde dd/mm/aa hasta dd/mm/aa"** (fechas
+exactas del filtro, `textoDesdeHasta`) y resumen. En el Excel van como filas antes de la tabla
+(con una fila en blanco). Lo arma `BotonesExportar`, así que vale también para "Movimientos".
 Tocar un movimiento abre `/venta-detalle/[id]`.
 
 ## Accesos

@@ -39,3 +39,7 @@ El saldo acumulado parte en 0 al inicio del periodo. Se probó un saldo inicial 
 - `tablaMovimientos` + `tablaCsv` / `exportarExcel` / `exportarPdf` en `src/lib/exportar.ts`
   (+ tests de CSV); botones y resumen en `BotonesExportar` / `ResumenMontos`.
 - `MovimientosView` en `src/components/reportes/movimientos.tsx`.
+
+## Encabezado con fechas (2026-12-13)
+El Excel y el PDF empiezan con "Movimientos", "Desde dd/mm/aa hasta dd/mm/aa" y el resumen
+(`BotonesExportar` + `textoDesdeHasta`; el Excel los pone como filas antes de la tabla).

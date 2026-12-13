@@ -16,14 +16,14 @@ const reporte: ReporteMovimientos = {
 
 describe("tablaCsv (movimientos)", () => {
   it("es-CL: BOM, separador ; , coma decimal sin miles y escapa comillas", () => {
-    const [cab, fila] = tablaCsv(tablaMovimientos(reporte), "es-CL", 2).replace("﻿", "").split("\r\n");
+    const [cab, fila] = tablaCsv(tablaMovimientos(reporte), [], "es-CL", 2).replace("﻿", "").split("\r\n");
     expect(cab).toBe("Fecha;Tipo;Descripción;Cliente;Método;Ingreso;Salida;Saldo");
     expect(fila).toBe('02/12/26;Gasto;"Luz; ""dic""";;Efectivo;;1500,50;8500,00');
-    expect(tablaCsv(tablaMovimientos(reporte), "es-CL", 0).startsWith("﻿")).toBe(true);
+    expect(tablaCsv(tablaMovimientos(reporte), [], "es-CL", 0).startsWith("﻿")).toBe(true);
   });
 
   it("en-US: separador , y punto decimal", () => {
-    const fila = tablaCsv(tablaMovimientos(reporte), "en-US", 0).split("\r\n")[1];
+    const fila = tablaCsv(tablaMovimientos(reporte), [], "en-US", 0).split("\r\n")[1];
     expect(fila).toBe('02/12/26,Gasto,"Luz; ""dic""",,Efectivo,,1501,8500');
   });
 });
@@ -39,8 +39,22 @@ describe("tablaEstadoCuenta", () => {
       ],
       saldoInicial: 200, cargos: 0, abonos: 300, saldo: -100,
     };
-    const [cab, fila] = tablaCsv(tablaEstadoCuenta(cuenta), "es-CL", 0).replace("\uFEFF", "").split("\r\n");
+    const [cab, fila] = tablaCsv(tablaEstadoCuenta(cuenta), [], "es-CL", 0).replace("\uFEFF", "").split("\r\n");
     expect(cab).toBe("Fecha;Tipo;Descripción;Método;Cargo;Abono;Saldo");
     expect(fila).toBe("02/12/26;Saldo a favor;Anticipo;;;300;-100");
+  });
+});
+
+describe("tablaCsv con encabezado", () => {
+  it("una línea por fila, en blanco y luego la tabla", () => {
+    const lineas = tablaCsv(tablaMovimientos(reporte), ["Movimientos", "Desde 01/12/26 hasta 31/12/26"], "es-CL", 0)
+      .replace("\uFEFF", "")
+      .split("\r\n");
+    expect(lineas.slice(0, 4)).toEqual([
+      "Movimientos",
+      "Desde 01/12/26 hasta 31/12/26",
+      "",
+      "Fecha;Tipo;Descripción;Cliente;Método;Ingreso;Salida;Saldo",
+    ]);
   });
 });
