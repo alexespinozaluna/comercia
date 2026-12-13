@@ -2,8 +2,10 @@ import { Documento } from "@/types/database";
 import {
   TipoDoc,
   esEgreso,
+  esIngreso,
   afectaCaja,
   generaDeuda,
+  esAbono,
   signoTipoDoc,
   NOMBRE_TIPO_DOC,
 } from "@/lib/tipo-documento";
@@ -271,6 +273,15 @@ export interface ReporteMovimientos {
   saldo: number;
 }
 
+/** Orden cronológico: fecha de emisión, luego creación, luego id. */
+function ordenCronologico(a: Documento, b: Documento): number {
+  return (
+    a.FechaEmision.localeCompare(b.FechaEmision) ||
+    a.FechaCreacion.localeCompare(b.FechaCreacion) ||
+    a.id - b.id
+  );
+}
+
 /**
  * Movimientos del periodo: solo documentos que mueven dinero (flags afectaCaja +
  * signo ≠ 0). La venta a crédito NO entra (no hubo cobro; entra luego como
@@ -282,12 +293,7 @@ export function construirMovimientos(docs: Documento[]): ReporteMovimientos {
   const ordenados = docs
     .filter((d) => afectaCaja(d.IdTipoDocumento) && signoTipoDoc(d.IdTipoDocumento) !== 0)
     .filter((d) => !(generaDeuda(d.IdTipoDocumento) && d.bCredito))
-    .sort(
-      (a, b) =>
-        a.FechaEmision.localeCompare(b.FechaEmision) ||
-        a.FechaCreacion.localeCompare(b.FechaCreacion) ||
-        a.id - b.id,
-    );
+    .sort(ordenCronologico);
 
   let ingresos = 0;
   let egresos = 0;
@@ -311,4 +317,67 @@ export function construirMovimientos(docs: Documento[]): ReporteMovimientos {
   });
 
   return { movimientos: movimientos.reverse(), ingresos, egresos, saldo: ingresos - egresos };
+}
+
+export interface MovimientoCuenta {
+  id: number;
+  idTipo: number;
+  fecha: string;
+  fechaCreacion: string;
+  tipo: string;
+  descripcion: string;
+  metodo: string;
+  /** Aumenta lo que el cliente debe (venta). */
+  cargo: number;
+  /** Baja lo que debe o suma a su favor (pago). */
+  abono: number;
+  /** Acumulado tras este movimiento: > 0 debe, < 0 a favor. */
+  saldo: number;
+}
+
+export interface EstadoCuenta {
+  /** Del más reciente al más antiguo. */
+  movimientos: MovimientoCuenta[];
+  cargos: number;
+  abonos: number;
+  /** cargos − abonos: > 0 el cliente debe, < 0 tiene saldo a favor. */
+  saldo: number;
+}
+
+/**
+ * Estado de cuenta de un cliente (por flags de tipo-documento, no por texto):
+ * - Venta a crédito: cargo.
+ * - Venta de contado: cargo y abono (se pagó al momento; saldo no cambia).
+ * - Abono y saldo a favor (ingresos que no generan deuda): abono.
+ * - Abono con saldo a favor: cargo y abono (baja la deuda y el crédito a la vez).
+ * - Gastos y ajustes: no entran.
+ * Así el saldo final = deuda pendiente − saldo a favor disponible.
+ */
+export function construirEstadoCuenta(docs: Documento[]): EstadoCuenta {
+  let cargos = 0;
+  let abonos = 0;
+  const movimientos = docs
+    .filter((d) => esIngreso(d.IdTipoDocumento) || esAbono(d.IdTipoDocumento))
+    .sort(ordenCronologico)
+    .map((d): MovimientoCuenta => {
+      const id = d.IdTipoDocumento;
+      const credito = generaDeuda(id) && d.bCredito;
+      const cargo = generaDeuda(id) || !esIngreso(id) ? d.Total : 0;
+      const abono = credito ? 0 : d.Total;
+      cargos += cargo;
+      abonos += abono;
+      return {
+        id: d.id,
+        idTipo: id,
+        fecha: d.FechaEmision,
+        fechaCreacion: d.FechaCreacion,
+        tipo: credito ? "Venta a crédito" : (NOMBRE_TIPO_DOC[id] ?? "—"),
+        descripcion: d.Concepto?.trim() || d.Descripcion?.trim() || "",
+        metodo: d.MetodoPago?.Nombre?.trim() || SIN_METODO,
+        cargo,
+        abono,
+        saldo: cargos - abonos,
+      };
+    });
+  return { movimientos: movimientos.reverse(), cargos, abonos, saldo: cargos - abonos };
 }

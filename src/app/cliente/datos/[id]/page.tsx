@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/select";
 import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
-import { Trash2, Plus, MapPin } from "lucide-react";
+import { Trash2, Plus, MapPin, ReceiptText } from "lucide-react";
 import { toast } from "sonner";
 import { useAppStore } from "@/stores/app-store";
 import { esSoloLectura, puedeEscribir, PERMISOS } from "@/lib/permisos";
@@ -146,6 +146,19 @@ export default function ClienteDatosPage({ params }: { params: Promise<{ id: str
       <PageHeader
         title={isEdit ? nombre || "Editar cliente" : "Nuevo cliente"}
         onBack={() => router.back()}
+        actions={
+          isEdit ? (
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1.5"
+              onClick={() => router.push(`/cliente/estado-cuenta/${id}`)}
+            >
+              <ReceiptText className="h-4 w-4" />
+              Estado de cuenta
+            </Button>
+          ) : undefined
+        }
       />
 
       {/* Card — Datos personales */}

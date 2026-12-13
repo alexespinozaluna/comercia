@@ -3,6 +3,7 @@ import {
   agruparPorTipoDocumento,
   agruparIngresosPorUsuario,
   construirMovimientos,
+  construirEstadoCuenta,
   SIN_METODO,
   SIN_USUARIO,
 } from "./reportes";
@@ -192,5 +193,36 @@ describe("construirMovimientos", () => {
     ]);
     expect(c.movimientos.map((m) => m.id)).toEqual([4]);
     expect(c.saldo).toBe(70);
+  });
+});
+
+describe("construirEstadoCuenta", () => {
+  const mov = (id: number, tipo: number, total: number, fecha: string, bCredito = false) =>
+    ({ ...doc(tipo, total, { bCredito }), id, FechaEmision: fecha, FechaCreacion: `${fecha}T12:00:00Z` }) as Documento;
+
+  it("cargo por venta a crédito, abono por pagos; saldo = deuda − a favor", () => {
+    const c = construirEstadoCuenta([
+      mov(1, TipoDoc.VENTA, 1000, "2026-12-01", true),
+      mov(2, TipoDoc.ABONO, 300, "2026-12-02"),
+      mov(3, TipoDoc.SALDO_FAVOR, 200, "2026-12-03"),
+      mov(4, TipoDoc.ABONO_FAVOR, 200, "2026-12-04"),
+      mov(5, TipoDoc.VENTA, 50, "2026-12-05"), // contado: cargo y abono
+    ]);
+    expect(c.movimientos.map((m) => m.id)).toEqual([5, 4, 3, 2, 1]);
+    expect(c.movimientos.map((m) => m.saldo)).toEqual([500, 500, 500, 700, 1000]);
+    expect(c.movimientos[4]).toMatchObject({ tipo: "Venta a crédito", cargo: 1000, abono: 0 });
+    expect(c.movimientos[0]).toMatchObject({ cargo: 50, abono: 50 });
+    expect(c.movimientos[1]).toMatchObject({ cargo: 200, abono: 200 });
+    expect(c).toMatchObject({ cargos: 1250, abonos: 750, saldo: 500 });
+  });
+
+  it("saldo negativo = a favor; excluye gastos y ajustes", () => {
+    const c = construirEstadoCuenta([
+      mov(1, TipoDoc.SALDO_FAVOR, 100, "2026-12-01"),
+      mov(2, TipoDoc.GASTO, 40, "2026-12-01"),
+      mov(3, TipoDoc.AJUSTE, 10, "2026-12-01"),
+    ]);
+    expect(c.movimientos.map((m) => m.id)).toEqual([1]);
+    expect(c.saldo).toBe(-100);
   });
 });

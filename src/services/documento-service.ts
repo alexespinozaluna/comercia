@@ -176,9 +176,15 @@ export const documentoService = {
         query = query.eq("IdCliente", idCliente);
       }
     } else {
-      query = query
-        .gte("FechaEmision", fechaIni)
-        .lt("FechaEmision", diaSiguiente(fechaFin));
+      // idCliente sin fechas → historial completo del cliente (estado de cuenta).
+      if (idCliente > 0) {
+        query = query.eq("IdCliente", idCliente);
+      }
+      if (fechaIni || idCliente <= 0) {
+        query = query
+          .gte("FechaEmision", fechaIni)
+          .lt("FechaEmision", diaSiguiente(fechaFin));
+      }
     }
 
     // Periodos largos (mes, año) pueden superar el tope de filas por respuesta.
