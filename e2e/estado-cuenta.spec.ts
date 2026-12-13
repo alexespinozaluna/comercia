@@ -1,0 +1,133 @@
+import { test, expect, type Page } from "@playwright/test";
+import { readFileSync } from "fs";
+
+/**
+ * Estado de cuenta (vista pública, docs/estado-cuenta-cliente-2026-12-13.md).
+ * El harness /dev-harness/estado-cuenta renderiza la vista del link público; el
+ * test mockea GET /api/estado-cuenta/publica/* con un historial de prueba.
+ *
+ * Historial (año actual = periodo por defecto "Año"):
+ *   año anterior   venta a crédito 1.000     → saldo anterior 1.000
+ *   01/03          abono 400                 → 600
+ *   01/06          venta a crédito 500       → 1.100
+ *   01/09          saldo a favor 100         → 1.000
+ *   01/10          venta contado 50 (neutra) → 1.000
+ *   Cargos 550 · Pagos 550 · Debe 1.000
+ */
+
+const Y = new Date().getFullYear();
+
+const doc = (id: number, tipo: number, total: number, fecha: string, bCredito = false, concepto = "") => ({
+  id,
+  IdTipoDocumento: tipo,
+  FechaEmision: fecha,
+  FechaCreacion: `${fecha}T15:00:00Z`,
+  Total: total,
+  bCredito,
+  Concepto: concepto || null,
+  Descripcion: null,
+  MetodoPago: null,
+});
+
+const DATA = {
+  cliente: "Juan Pérez / Hijo",
+  negocio: { id: 1, Nombre: "Almacén Test", Locale: "es-CL", Decimales: 0, SimboloMoneda: "$", DatosTransferencia: null },
+  cuentas: [{ idNegocio: 1, nombre: "Almacén Test", texto: "Banco Test · Cta 123", saldo: 1000 }],
+  docs: [
+    doc(1, 1, 1000, `${Y - 1}-11-15`, true, "Venta antigua"),
+    doc(2, 2, 400, `${Y}-03-01`, false, "Abono marzo"),
+    doc(3, 1, 500, `${Y}-06-01`, true, "Venta junio"),
+    doc(4, 4, 100, `${Y}-09-01`, false, "Anticipo"),
+    doc(5, 1, 50, `${Y}-10-01`, false, "Venta contado"),
+  ],
+};
+
+const corto = (s: string) => s.slice(2); // 2026 → "26"
+
+async function abrir(page: Page, respuesta: { status: number; json: unknown }) {
+  await page.route("**/api/estado-cuenta/publica/*", (route) => route.fulfill(respuesta));
+  // domcontentloaded: en dev el evento "load" puede no dispararse (HMR).
+  await page.goto("/dev-harness/estado-cuenta", { waitUntil: "domcontentloaded" });
+}
+
+/** Tarjeta de resumen por su título (en mayúsculas por CSS, el texto es el original). */
+const tarjeta = (page: Page, titulo: string) =>
+  page.locator("div.grid > div").filter({ has: page.getByText(titulo, { exact: true }) });
+
+test.describe("Estado de cuenta (vista pública)", () => {
+  test("resumen, saldo acumulado y datos de transferencia del año", async ({ page }) => {
+    await abrir(page, { status: 200, json: { data: DATA } });
+
+    await expect(page.getByRole("heading", { name: DATA.cliente })).toBeVisible();
+    await expect(tarjeta(page, "Saldo anterior")).toContainText("$ 1.000");
+    await expect(tarjeta(page, "Cargos")).toContainText("$ 550");
+    await expect(tarjeta(page, "Pagos")).toContainText("$ 550");
+    await expect(tarjeta(page, "Debe")).toContainText("$ 1.000");
+
+    // Solo los 4 movimientos del año, del más reciente al más antiguo.
+    const filas = page.locator("ul > li");
+    await expect(filas).toHaveCount(4);
+    await expect(filas.nth(0)).toContainText("Venta contado");
+    await expect(filas.nth(3)).toContainText("Abono marzo");
+    await expect(filas.nth(3)).toContainText("Debe $ 600");
+    await expect(filas.nth(2)).toContainText("Debe $ 1.100");
+
+    // Página pública: filas no clicables.
+    await expect(page.locator("ul > li button")).toHaveCount(0);
+
+    await expect(page.getByText("Datos para transferencia")).toBeVisible();
+    await expect(page.getByText("Banco Test · Cta 123")).toBeVisible();
+  });
+
+  test("al cambiar a Mes (sin movimientos) el saldo anterior arrastra todo", async ({ page }) => {
+    await abrir(page, { status: 200, json: { data: DATA } });
+    await page.getByRole("button", { name: "Mes", exact: true }).click();
+
+    await expect(page.getByText("Sin movimientos")).toBeVisible();
+    await expect(tarjeta(page, "Saldo anterior")).toContainText("$ 1.000");
+    await expect(tarjeta(page, "Debe")).toContainText("$ 1.000");
+  });
+
+  test("Excel: encabezado con Desde/hasta, tabla y nombre de archivo seguro", async ({ page }) => {
+    await abrir(page, { status: 200, json: { data: DATA } });
+
+    const [descarga] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Excel" }).click(),
+    ]);
+    expect(descarga.suggestedFilename()).toBe(
+      `estado_cuenta_Juan_Pérez_Hijo_${Y}-01-01_${Y}-12-31.csv`,
+    );
+
+    const lineas = readFileSync((await descarga.path())!, "utf-8").replace("﻿", "").split("\r\n");
+    expect(lineas[0]).toBe(`Estado de cuenta · ${DATA.cliente}`);
+    expect(lineas[1]).toBe(`Desde 01/01/${corto(String(Y))} hasta 31/12/${corto(String(Y))}`);
+    expect(lineas[2]).toContain("Debe $ 1.000");
+    expect(lineas[3]).toBe("");
+    expect(lineas[4]).toBe("Fecha;Tipo;Descripción;Método;Cargo;Abono;Saldo");
+    expect(lineas).toHaveLength(9); // 3 encabezado + blanco + columnas + 4 filas
+    expect(lineas[5]).toBe(`01/10/${corto(String(Y))};Venta;Venta contado;;50;50;1000`);
+  });
+
+  test("PDF: se genera y descarga", async ({ page }) => {
+    await abrir(page, { status: 200, json: { data: DATA } });
+    const [descarga] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "PDF" }).click(),
+    ]);
+    expect(descarga.suggestedFilename()).toMatch(/^estado_cuenta_Juan_Pérez_Hijo_.*\.pdf$/);
+    expect(readFileSync((await descarga.path())!).subarray(0, 5).toString()).toBe("%PDF-");
+  });
+
+  test("al día: sin datos de transferencia", async ({ page }) => {
+    const alDia = { ...DATA, cuentas: [], docs: [doc(1, 1, 300, `${Y}-02-01`, true), doc(2, 2, 300, `${Y}-02-02`)] };
+    await abrir(page, { status: 200, json: { data: alDia } });
+    await expect(tarjeta(page, "Al día")).toBeVisible();
+    await expect(page.getByText("Datos para transferencia")).toHaveCount(0);
+  });
+
+  test("link inválido", async ({ page }) => {
+    await abrir(page, { status: 404, json: { error: "Token inválido" } });
+    await expect(page.getByText("Link no válido")).toBeVisible();
+  });
+});
