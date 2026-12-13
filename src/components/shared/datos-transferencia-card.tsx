@@ -2,6 +2,8 @@
 
 import { Landmark, Copy } from "lucide-react";
 import { toast } from "sonner";
+import { numToString, type FormatoNegocio } from "@/lib/format";
+import type { CuentasSucursal } from "@/lib/datos-transferencia";
 
 /** Cuentas del negocio para pagar por transferencia (ventas a crédito).
  * `subtitulo`: p. ej. sucursal y monto, cuando hay cuentas de varias sucursales. */
@@ -38,4 +40,15 @@ export function DatosTransferenciaCard({ texto, subtitulo }: { texto: string; su
       <p className="px-3 py-2.5 text-sm whitespace-pre-line break-words select-all">{texto}</p>
     </div>
   );
+}
+
+/** Cuentas por sucursal (links públicos): si debe en varias, cada una con su sucursal y monto. */
+export function CuentasTransferencia({ cuentas, fmt }: { cuentas: CuentasSucursal[]; fmt?: FormatoNegocio }) {
+  return cuentas.map((c) => (
+    <DatosTransferenciaCard
+      key={c.idNegocio}
+      texto={c.texto}
+      subtitulo={cuentas.length > 1 ? `${c.nombre ?? "Sucursal"} · ${numToString(c.saldo, undefined, fmt)}` : undefined}
+    />
+  ));
 }

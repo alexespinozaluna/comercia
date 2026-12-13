@@ -86,5 +86,11 @@ cliente (`getVentas`: con `idCliente > 0` filtra por cliente y solo aplica el ra
 - `formatoDeNegocio(negocio)` (`src/types/locale.ts`) reemplazó a `fmtDeNegocio`, que estaba
   local en `/p/deuda`; ahora lo usan los dos links. `textoSaldo(saldo, fmt?)` pasó a `reportes.ts`.
 
-## Pendiente / posibles mejoras
-- Datos de transferencia en la página pública cuando el saldo es deuda.
+### Datos de transferencia
+- La página pública muestra las tarjetas "Datos para transferencia" al final **solo si el
+  cliente debe** (saldo a hoy > 0; si el saldo a favor cubre la deuda, no se muestran).
+- Las cuentas se calculan en el servidor (`getEstadoCuentaPublico`) con `cuentasPorSucursal`
+  sobre las ventas a crédito pendientes (`mostrarDatosTransferencia`), igual que el link de
+  deuda: si debe en varias sucursales, una tarjeta por sucursal con su monto.
+- `CuentasTransferencia` (en `datos-transferencia-card.tsx`) es la lista de tarjetas que
+  ahora usan los dos links (antes el `map` estaba en `/p/deuda`).

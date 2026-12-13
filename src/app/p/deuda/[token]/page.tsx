@@ -5,7 +5,7 @@ import { DeudaDetalle, Negocio } from "@/types/database";
 import { numToString, formatNumero, fechaString, extraerIniciales, parseDateOnly } from "@/lib/format";
 import { formatoDeNegocio } from "@/types/locale";
 import { cuentasPorSucursal } from "@/lib/datos-transferencia";
-import { DatosTransferenciaCard } from "@/components/shared/datos-transferencia-card";
+import { CuentasTransferencia } from "@/components/shared/datos-transferencia-card";
 
 // Dinámica: depende del token y de los headers del request.
 export const dynamic = "force-dynamic";
@@ -184,17 +184,7 @@ export default async function DeudaPublicaPage({
       })}
 
       {/* Cuentas por sucursal: si debe en varias, cada una con lo que se le debe */}
-      {cuentas.map((c) => (
-        <DatosTransferenciaCard
-          key={c.idNegocio}
-          texto={c.texto}
-          subtitulo={
-            cuentas.length > 1
-              ? `${c.nombre ?? "Sucursal"} · ${numToString(c.saldo, undefined, fmt)}`
-              : undefined
-          }
-        />
-      ))}
+      <CuentasTransferencia cuentas={cuentas} fmt={fmt} />
 
       {/* Footer */}
       <p className="text-center text-xs text-muted-foreground pb-4">
