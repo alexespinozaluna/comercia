@@ -11,6 +11,7 @@ import { fechaString } from "@/lib/format";
 import { saldoActual, textoSaldo } from "@/lib/reportes";
 import { EstadoCuentaView } from "@/components/reportes/estado-cuenta";
 import { BotonCompartirWhatsApp } from "@/components/shared/boton-compartir-whatsapp";
+import { BotonDesactivarLink } from "@/components/shared/boton-desactivar-link";
 import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
 
@@ -53,12 +54,15 @@ ${link}`;
         onBack={() => router.back()}
         actions={
           cliente && !soloLectura ? (
-            <BotonCompartirWhatsApp
-              tipoRecurso="estado_cuenta_cliente"
-              idRecurso={idCliente}
-              nroTelefono={cliente.NroTelefono}
-              mensaje={mensaje}
-            />
+            <>
+              <BotonDesactivarLink tipoRecurso="estado_cuenta_cliente" idRecurso={idCliente} />
+              <BotonCompartirWhatsApp
+                tipoRecurso="estado_cuenta_cliente"
+                idRecurso={idCliente}
+                nroTelefono={cliente.NroTelefono}
+                mensaje={mensaje}
+              />
+            </>
           ) : undefined
         }
       />

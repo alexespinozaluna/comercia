@@ -131,3 +131,33 @@ test.describe("Estado de cuenta (vista pública)", () => {
     await expect(page.getByText("Link no válido")).toBeVisible();
   });
 });
+
+test.describe("Desactivar link compartido", () => {
+  test("pide confirmación y revoca el link del recurso", async ({ page }) => {
+    const pedidos: string[] = [];
+    await page.route("**/api/link-publico?**", (route) => {
+      pedidos.push(`${route.request().method()} ${route.request().url()}`);
+      return route.fulfill({ json: { data: { ok: true } } });
+    });
+    await page.goto("/dev-harness/desactivar-link", { waitUntil: "domcontentloaded" });
+
+    // En dev la hidratación puede llegar después del primer clic: reintentar hasta abrir.
+    const abrirDialogo = () =>
+      expect(async () => {
+        await page.getByRole("button", { name: "Desactivar link compartido" }).click();
+        await expect(page.getByText("¿Desactivar el link compartido?")).toBeVisible({ timeout: 1000 });
+      }).toPass();
+    await abrirDialogo();
+
+    // Cancelar no llama a la API.
+    await page.getByRole("button", { name: "Cancelar" }).click();
+    expect(pedidos).toHaveLength(0);
+
+    await abrirDialogo();
+    await page.getByRole("button", { name: "Desactivar", exact: true }).click();
+    await expect(page.getByText("Link desactivado")).toBeVisible();
+    expect(pedidos).toEqual([
+      "DELETE http://localhost:3000/api/link-publico?tipoRecurso=estado_cuenta_cliente&idRecurso=7",
+    ]);
+  });
+});

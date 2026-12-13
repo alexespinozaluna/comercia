@@ -66,7 +66,10 @@ cliente (`getVentas`: con `idCliente > 0` filtra por cliente y solo aplica el ra
   tenant y cliente salen del link validado; cliente de otro tenant o inexistente → 404.
   Abarca todas las sucursales (como el link de deuda) y devuelve solo los campos que usa la
   vista (sin IdTenant, auditoría ni usuarios).
-- Revocar: `DELETE /api/link-publico?tipoRecurso=estado_cuenta_cliente&idRecurso=N` (igual que deuda).
+- **Desactivar link**: botón con ícono de link tachado junto a WhatsApp (estado de cuenta y
+  detalle de deuda; oculto para SUPERVISOR). Pide confirmación y llama a
+  `DELETE /api/link-publico?tipoRecurso=…&idRecurso=N`: el link ya enviado deja de abrir y al
+  volver a compartir se genera uno nuevo. Componente genérico `BotonDesactivarLink`.
 
 ### Reutilizado (DRY)
 - `EstadoCuentaView` (`src/components/reportes/estado-cuenta.tsx`): una sola vista para la
@@ -126,7 +129,12 @@ Por cliente se comparó el saldo del estado de cuenta (reglas de arriba) con el 
   con saldo, documentos de clientes 1.466 → 1.430, y **56 de 56 clientes cuadran**
   (MINIMARKET ALEX: Debe 687.000).
 
+## Pruebas e2e (`e2e/estado-cuenta.spec.ts`)
+Harness `/dev-harness/estado-cuenta` (vista del link público con la API mockeada) y
+`/dev-harness/desactivar-link`. Cubren: resumen y saldo anterior, saldo acumulado por fila,
+filtro "Mes", contenido del Excel (Desde/hasta, columnas, nombre seguro), descarga del PDF,
+datos de transferencia solo si debe, link inválido y el botón Desactivar (confirmación + DELETE).
+
 ## Pendiente / posibles mejoras
-- Prueba e2e del estado de cuenta y del link público.
-- Criterio de sucursales: la app muestra la sucursal activa; el link público, todas.
-- Botón para desactivar el link público; las notas en Concepto/Descripción se ven en el link.
+- Criterio de sucursales: la app muestra la sucursal activa; el link público, todas (igual que deuda).
+- Las notas en Concepto/Descripción se ven en el link (igual que deuda).

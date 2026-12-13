@@ -12,6 +12,7 @@ import { LoadingState } from "@/components/shared/loading-state";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { BotonCompartirDeuda } from "@/components/deuda/BotonCompartirDeuda";
+import { BotonDesactivarLink } from "@/components/shared/boton-desactivar-link";
 import { BookOpenText, ChevronLeft, CreditCard, ReceiptText } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
@@ -98,6 +99,9 @@ export default function DeudaDetallePage({ params }: { params: Promise<{ idClien
           >
             <ReceiptText className="h-5 w-5" />
           </button>
+        )}
+        {idCliente > 0 && !soloLectura && (
+          <BotonDesactivarLink tipoRecurso="deuda_cliente" idRecurso={idCliente} />
         )}
         {idCliente > 0 && !soloLectura && (
           <BotonCompartirDeuda
