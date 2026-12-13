@@ -51,5 +51,28 @@ cliente (`getVentas`: con `idCliente > 0` filtra por cliente y solo aplica el ra
   (`src/components/reportes/`).
 - Página `src/app/cliente/estado-cuenta/[id]/page.tsx`.
 
+## Compartir con el cliente (link público)
+- Botón **WhatsApp** en el encabezado del estado de cuenta (oculto para SUPERVISOR). Genera o
+  reutiliza un `LinkPublico` con `TipoRecurso = 'estado_cuenta_cliente'` (token propio, distinto
+  del de la deuda) y abre WhatsApp con un mensaje: saldo **a hoy** (Debe/A favor/Al día),
+  fecha y link.
+- Página pública `/p/estado-cuenta/[token]` (sin login): la misma vista (filtro de fechas,
+  saldo anterior, Excel/PDF), sin enlaces internos. Usa el formato de moneda del negocio.
+- API pública `GET /api/estado-cuenta/publica/[token]` (en `PUBLIC_PATHS` del middleware):
+  tenant y cliente salen del link validado; cliente de otro tenant o inexistente → 404.
+  Abarca todas las sucursales (como el link de deuda) y devuelve solo los campos que usa la
+  vista (sin IdTenant, auditoría ni usuarios).
+- Revocar: `DELETE /api/link-publico?tipoRecurso=estado_cuenta_cliente&idRecurso=N` (igual que deuda).
+
+### Reutilizado (DRY)
+- `EstadoCuentaView` (`src/components/reportes/estado-cuenta.tsx`): una sola vista para la
+  página interna y la pública.
+- `BotonCompartirWhatsApp` (`src/components/shared/`): genérico; `BotonCompartirDeuda` ahora
+  solo arma su mensaje.
+- `negocioPublico(n)` en `negocio-service.ts`: campos públicos del negocio, compartido con
+  `/api/deudas/publica`.
+- `entraEnEstadoCuenta(idTipo)` en `reportes.ts`: el mismo filtro en el cálculo y en la API pública.
+
 ## Pendiente / posibles mejoras
-- Compartir el estado de cuenta con el cliente (link público, como la deuda).
+- Vista previa (título/descripción OG) del link en WhatsApp, como tiene el de deuda.
+- Datos de transferencia en la página pública cuando el saldo es deuda.

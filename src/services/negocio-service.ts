@@ -4,6 +4,18 @@ import { auditUpdate } from "@/lib/audit";
 
 const TABLE = "Negocio";
 
+/** Campos del negocio que puede ver una página pública (sin IdTenant, auditoría, etc.). */
+export function negocioPublico(n: Negocio) {
+  return {
+    id: n.id,
+    Nombre: n.Nombre,
+    Locale: n.Locale,
+    Decimales: n.Decimales,
+    SimboloMoneda: n.SimboloMoneda,
+    DatosTransferencia: n.DatosTransferencia,
+  };
+}
+
 export const negocioService = {
   /** Lista los negocios (sucursales) activos de un tenant, ordenados por id. */
   async listByTenant(tenant: number): Promise<Negocio[]> {

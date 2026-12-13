@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { linkPublicoService } from "@/services/link-publico-service";
 import { documentoService } from "@/services/documento-service";
-import { negocioService } from "@/services/negocio-service";
-import type { Negocio } from "@/types/database";
+import { negocioService, negocioPublico } from "@/services/negocio-service";
 
 // Pública (sin auth): devuelve los datos de deuda del cliente referenciado por
 // el token. El tenant y el cliente salen del link validado en el servidor, así
@@ -34,22 +33,11 @@ export async function GET(
     // Encabezado/formato: la sucursal de las deudas si es una sola.
     const negocio = involucradas.length === 1 ? involucradas[0] : principal;
 
-    // Endpoint anónimo: solo los campos que usa la página pública (sin
-    // IdTenant, auditoría, etc.).
-    const publico = (n: Negocio) => ({
-      id: n.id,
-      Nombre: n.Nombre,
-      Locale: n.Locale,
-      Decimales: n.Decimales,
-      SimboloMoneda: n.SimboloMoneda,
-      DatosTransferencia: n.DatosTransferencia,
-    });
-
     return NextResponse.json({
       data: {
         deudas,
-        negocio: negocio && publico(negocio),
-        sucursales: involucradas.map(publico),
+        negocio: negocio && negocioPublico(negocio),
+        sucursales: involucradas.map(negocioPublico),
       },
     });
   } catch (err) {

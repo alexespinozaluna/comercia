@@ -346,6 +346,11 @@ export interface EstadoCuenta {
   saldo: number;
 }
 
+/** Tipos que mueven la cuenta del cliente: ventas, abonos y saldo a favor (no gastos ni ajustes). */
+export function entraEnEstadoCuenta(idTipo: number): boolean {
+  return esIngreso(idTipo) || esAbono(idTipo);
+}
+
 /** "Debe" (> 0), "A favor" (< 0) o "Al día" (0). */
 export function etiquetaSaldo(saldo: number): string {
   return saldo > 0 ? "Debe" : saldo < 0 ? "A favor" : "Al día";
@@ -370,9 +375,7 @@ export function construirEstadoCuenta(
   let cargos = 0;
   let abonos = 0;
   const movimientos: MovimientoCuenta[] = [];
-  const ordenados = docs
-    .filter((d) => esIngreso(d.IdTipoDocumento) || esAbono(d.IdTipoDocumento))
-    .sort(ordenCronologico);
+  const ordenados = docs.filter((d) => entraEnEstadoCuenta(d.IdTipoDocumento)).sort(ordenCronologico);
   for (const d of ordenados) {
     if (d.FechaEmision > periodo.fechaFin) break;
     const id = d.IdTipoDocumento;

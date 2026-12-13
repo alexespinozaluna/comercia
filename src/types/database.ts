@@ -231,7 +231,7 @@ export interface LinkPublico {
   id: number;
   Token: string;
   IdTenant: number;
-  TipoRecurso: string; // 'deuda_cliente' | 'venta' | 'cotizacion'
+  TipoRecurso: string; // 'deuda_cliente' | 'estado_cuenta_cliente' | 'venta' | 'cotizacion'
   IdRecurso: number; // IdCliente, IdDocumento, etc.
   Metadata: Record<string, unknown> | null;
   FechaCreacion: string;

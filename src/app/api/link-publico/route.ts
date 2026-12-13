@@ -5,6 +5,7 @@ import { linkPublicoService } from "@/services/link-publico-service";
 // Mapea cada tipo de recurso a su ruta pública.
 const RUTAS_PUBLICAS: Record<string, string> = {
   deuda_cliente: "/p/deuda",
+  estado_cuenta_cliente: "/p/estado-cuenta",
   venta: "/p/venta",
 };
 
