@@ -1,4 +1,4 @@
-import type { EstadoCuenta, ReporteMovimientos } from "@/lib/reportes";
+import type { CuentaSucursal, ReporteMovimientos } from "@/lib/reportes";
 import { SIN_METODO } from "@/lib/reportes";
 import { fechaString, getDecimales, getLocale, numToString, parseDateOnly } from "@/lib/format";
 
@@ -27,16 +27,24 @@ export function tablaMovimientos(reporte: ReporteMovimientos): TablaExport {
   };
 }
 
-/** Saldo con signo: positivo = debe, negativo = a favor. */
-export function tablaEstadoCuenta(cuenta: EstadoCuenta): TablaExport {
+/**
+ * Saldo con signo: positivo = debe, negativo = a favor. Con más de una
+ * sucursal agrega la columna "Sucursal" y cada sucursal lleva su propio saldo.
+ */
+export function tablaEstadoCuenta(sucursales: Pick<CuentaSucursal, "nombre" | "cuenta">[]): TablaExport {
+  const conSucursal = sucursales.length > 1;
+  const desde = conSucursal ? 1 : 0;
   return {
-    columnas: ["Fecha", "Tipo", "Descripción", "Método", "Cargo", "Abono", "Saldo"],
+    columnas: [...(conSucursal ? ["Sucursal"] : []), "Fecha", "Tipo", "Descripción", "Método", "Cargo", "Abono", "Saldo"],
     filas: (monto) =>
-      cuenta.movimientos.map((m) => [
-        fecha(m.fecha), m.tipo, m.descripcion, metodo(m.metodo),
-        opcional(m.cargo, monto), opcional(m.abono, monto), monto(m.saldo),
-      ]),
-    montos: [4, 5, 6],
+      sucursales.flatMap(({ nombre, cuenta }) =>
+        cuenta.movimientos.map((m) => [
+          ...(conSucursal ? [nombre ?? "Sucursal"] : []),
+          fecha(m.fecha), m.tipo, m.descripcion, metodo(m.metodo),
+          opcional(m.cargo, monto), opcional(m.abono, monto), monto(m.saldo),
+        ]),
+      ),
+    montos: [4, 5, 6].map((i) => i + desde),
   };
 }
 

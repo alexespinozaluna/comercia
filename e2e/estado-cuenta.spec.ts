@@ -17,21 +17,23 @@ import { readFileSync } from "fs";
 
 const Y = new Date().getFullYear();
 
-const doc = (id: number, tipo: number, total: number, fecha: string, bCredito = false, concepto = "") => ({
+// Como la API pública real: sin Concepto (la nota del personal), con Descripción.
+const doc = (id: number, tipo: number, total: number, fecha: string, bCredito = false, descripcion = "", idNegocio = 1) => ({
   id,
   IdTipoDocumento: tipo,
+  IdNegocio: idNegocio,
   FechaEmision: fecha,
   FechaCreacion: `${fecha}T15:00:00Z`,
   Total: total,
   bCredito,
-  Concepto: concepto || null,
-  Descripcion: null,
+  Descripcion: descripcion || null,
   MetodoPago: null,
 });
 
 const DATA = {
   cliente: "Juan Pérez / Hijo",
   negocio: { id: 1, Nombre: "Almacén Test", Locale: "es-CL", Decimales: 0, SimboloMoneda: "$", DatosTransferencia: null },
+  sucursales: [{ id: 1, Nombre: "Almacén Test" }],
   cuentas: [{ idNegocio: 1, nombre: "Almacén Test", texto: "Banco Test · Cta 123", saldo: 1000 }],
   docs: [
     doc(1, 1, 1000, `${Y - 1}-11-15`, true, "Venta antigua"),
@@ -124,6 +126,39 @@ test.describe("Estado de cuenta (vista pública)", () => {
     await abrir(page, { status: 200, json: { data: alDia } });
     await expect(tarjeta(page, "Al día")).toBeVisible();
     await expect(page.getByText("Datos para transferencia")).toHaveCount(0);
+  });
+
+  test("con dos sucursales: total arriba y una sección por sucursal (también en el Excel)", async ({ page }) => {
+    const dos = {
+      ...DATA,
+      sucursales: [{ id: 1, Nombre: "Centro" }, { id: 2, Nombre: "Norte" }],
+      docs: [
+        doc(1, 1, 1000, `${Y}-02-01`, true, "Venta centro", 1),
+        doc(2, 2, 300, `${Y}-03-01`, false, "Abono centro", 1),
+        doc(3, 1, 500, `${Y}-04-01`, true, "Venta norte", 2),
+      ],
+    };
+    await abrir(page, { status: 200, json: { data: dos } });
+
+    await expect(tarjeta(page, "Debe")).toContainText("$ 1.200");
+    const centro = page.locator("section").filter({ has: page.getByRole("heading", { name: "Centro" }) });
+    const norte = page.locator("section").filter({ has: page.getByRole("heading", { name: "Norte" }) });
+    await expect(centro).toContainText("Debe $ 700");
+    await expect(centro.locator("li")).toHaveCount(2);
+    await expect(norte).toContainText("Debe $ 500");
+    await expect(norte.locator("li")).toHaveCount(1);
+
+    const [descarga] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Excel" }).click(),
+    ]);
+    const lineas = readFileSync((await descarga.path())!, "utf-8").replace("\uFEFF", "").split("\r\n");
+    expect(lineas[4]).toBe("Sucursal;Fecha;Tipo;Descripción;Método;Cargo;Abono;Saldo");
+    expect(lineas.slice(5)).toEqual([
+      `Centro;01/03/${corto(String(Y))};Abono;Abono centro;;;300;700`,
+      `Centro;01/02/${corto(String(Y))};Venta a crédito;Venta centro;;1000;;1000`,
+      `Norte;01/04/${corto(String(Y))};Venta a crédito;Venta norte;;500;;500`,
+    ]);
   });
 
   test("link inválido", async ({ page }) => {

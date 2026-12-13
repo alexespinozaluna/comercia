@@ -35,7 +35,8 @@ export async function GET(
 
     return NextResponse.json({
       data: {
-        deudas,
+        // Sin la nota del personal (Concepto): la página muestra la Descripción.
+        deudas: deudas.map((d) => ({ ...d, Concepto: null })),
         negocio: negocio && negocioPublico(negocio),
         sucursales: involucradas.map(negocioPublico),
       },

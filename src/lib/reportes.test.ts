@@ -6,6 +6,8 @@ import {
   construirEstadoCuenta,
   saldoActual,
   textoSaldo,
+  estadoCuentaPorSucursal,
+  idSucursalDe,
   SIN_METODO,
   SIN_USUARIO,
 } from "./reportes";
@@ -258,5 +260,33 @@ describe("saldoActual / textoSaldo", () => {
     expect(textoSaldo(1500, fmt)).toBe("Debe $ 1.500");
     expect(textoSaldo(-200, fmt)).toBe("A favor $ 200");
     expect(textoSaldo(0, fmt)).toBe("Al día");
+  });
+});
+
+describe("estadoCuentaPorSucursal", () => {
+  const mov = (id: number, tipo: number, total: number, fecha: string, idNegocio: number | null, bCredito = false) =>
+    ({ ...doc(tipo, total, { bCredito }), id, IdNegocio: idNegocio, FechaEmision: fecha, FechaCreacion: `${fecha}T12:00:00Z` }) as Documento;
+  const SUC = [{ id: 1, Nombre: "Centro" }, { id: 2, Nombre: "Norte" }, { id: 3, Nombre: "Sur" }];
+  const DIC = { fechaInicio: "2026-12-01", fechaFin: "2026-12-31" };
+
+  it("cada sucursal con su saldo; total = suma; omite sucursales sin nada", () => {
+    const r = estadoCuentaPorSucursal([
+      mov(1, TipoDoc.VENTA, 1000, "2026-11-01", 1, true), // saldo anterior Centro
+      mov(2, TipoDoc.ABONO, 300, "2026-12-05", 1),
+      mov(3, TipoDoc.VENTA, 500, "2026-12-06", 2, true),
+    ], DIC, SUC);
+    expect(r.sucursales.map((s) => [s.nombre, s.cuenta.saldoInicial, s.cuenta.saldo])).toEqual([
+      ["Centro", 1000, 700],
+      ["Norte", 0, 500],
+    ]);
+    expect(r.total).toMatchObject({ saldoInicial: 1000, cargos: 500, abonos: 300, saldo: 1200 });
+  });
+
+  it("sin sucursal o sucursal desconocida → principal (primera)", () => {
+    expect(idSucursalDe(null, SUC)).toBe(1);
+    expect(idSucursalDe(99, SUC)).toBe(1);
+    expect(idSucursalDe(3, SUC)).toBe(3);
+    const r = estadoCuentaPorSucursal([mov(1, TipoDoc.VENTA, 80, "2026-12-02", null, true)], DIC, SUC);
+    expect(r.sucursales.map((s) => s.nombre)).toEqual(["Centro"]);
   });
 });

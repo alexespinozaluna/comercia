@@ -39,7 +39,7 @@ describe("tablaEstadoCuenta", () => {
       ],
       saldoInicial: 200, cargos: 0, abonos: 300, saldo: -100,
     };
-    const [cab, fila] = tablaCsv(tablaEstadoCuenta(cuenta), [], "es-CL", 0).replace("\uFEFF", "").split("\r\n");
+    const [cab, fila] = tablaCsv(tablaEstadoCuenta([{ nombre: null, cuenta }]), [], "es-CL", 0).replace("\uFEFF", "").split("\r\n");
     expect(cab).toBe("Fecha;Tipo;Descripción;Método;Cargo;Abono;Saldo");
     expect(fila).toBe("02/12/26;Saldo a favor;Anticipo;;;300;-100");
   });
@@ -64,5 +64,24 @@ describe("nombreArchivoSeguro", () => {
     expect(nombreArchivoSeguro("estado_cuenta_Juan Pérez / Hijo: S.A._2026-01-01")).toBe(
       "estado_cuenta_Juan_Pérez_Hijo_S.A._2026-01-01",
     );
+  });
+});
+
+describe("tablaEstadoCuenta con varias sucursales", () => {
+  it("agrega la columna Sucursal y cada sucursal con sus filas", () => {
+    const mov = (id: number, saldo: number) => ({
+      id, idTipo: 1, fecha: "2026-12-02", fechaCreacion: "2026-12-02T15:00:00Z", tipo: "Venta a crédito",
+      descripcion: "Pan", metodo: "NINGUNO", cargo: saldo, abono: 0, saldo,
+    });
+    const cuenta = (saldo: number) => ({ movimientos: [mov(saldo, saldo)], saldoInicial: 0, cargos: saldo, abonos: 0, saldo });
+    const lineas = tablaCsv(
+      tablaEstadoCuenta([{ nombre: "Centro", cuenta: cuenta(100) }, { nombre: "Norte", cuenta: cuenta(50) }]),
+      [], "es-CL", 0,
+    ).replace("\uFEFF", "").split("\r\n");
+    expect(lineas).toEqual([
+      "Sucursal;Fecha;Tipo;Descripción;Método;Cargo;Abono;Saldo",
+      "Centro;02/12/26;Venta a crédito;Pan;;100;;100",
+      "Norte;02/12/26;Venta a crédito;Pan;;50;;50",
+    ]);
   });
 });

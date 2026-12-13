@@ -1,4 +1,5 @@
 import type { Negocio } from "@/types/database";
+import { idSucursalDe } from "@/lib/reportes";
 
 // Límite de Negocio.DatosTransferencia (varchar en BD).
 export const DATOS_TRANSFERENCIA_MAX_LEN = 1000;
@@ -30,11 +31,10 @@ export function cuentasPorSucursal(
   deudas: { IdNegocio?: number | null; Saldo: number }[],
   sucursales: Pick<Negocio, "id" | "Nombre" | "DatosTransferencia">[],
 ): CuentasSucursal[] {
-  const principal = sucursales[0];
-  if (!principal) return [];
+  if (!sucursales.length) return [];
   const saldos = new Map<number, number>();
   for (const d of deudas) {
-    const id = sucursales.some((n) => n.id === d.IdNegocio) ? d.IdNegocio! : principal.id;
+    const id = idSucursalDe(d.IdNegocio, sucursales)!;
     saldos.set(id, (saldos.get(id) ?? 0) + Number(d.Saldo));
   }
   return sucursales

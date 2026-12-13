@@ -135,6 +135,20 @@ Harness `/dev-harness/estado-cuenta` (vista del link público con la API mockead
 filtro "Mes", contenido del Excel (Desde/hasta, columnas, nombre seguro), descarga del PDF,
 datos de transferencia solo si debe, link inválido y el botón Desactivar (confirmación + DELETE).
 
-## Pendiente / posibles mejoras
-- Criterio de sucursales: la app muestra la sucursal activa; el link público, todas (igual que deuda).
-- Las notas en Concepto/Descripción se ven en el link (igual que deuda).
+## Sucursales (decisión del usuario, 2026-12-13)
+"Si existe más de una sucursal, que agrupe por sucursal."
+- El estado de cuenta (app y link) toma **todas las sucursales** del tenant:
+  `/api/ventas?idCliente=N&sucursales=todas` (sin el parámetro, `/api/ventas` sigue filtrando
+  por la sucursal activa).
+- Con movimientos o saldo en **más de una sucursal**: resumen total arriba y una sección por
+  sucursal con su saldo, su saldo anterior y sus movimientos (cada sucursal es su propia
+  cuenta). Con una sola, la vista no cambia.
+- Excel/PDF agregan la columna **Sucursal** (filas agrupadas por sucursal, saldo por sucursal).
+- `estadoCuentaPorSucursal` e `idSucursalDe` en `reportes.ts` (documento sin sucursal o de
+  una desconocida → la principal, la misma regla que `cuentasPorSucursal`, que ahora la reutiliza).
+- El link público envía solo las sucursales con movimientos del cliente.
+
+## Notas del personal fuera de los links (decisión del usuario, 2026-12-13)
+En una venta, **Concepto** es la "Nota" que escribe el personal y **Descripción** el resumen
+automático de productos. Los links públicos (estado de cuenta y deuda) muestran la
+**Descripción** y la API pública ya **no envía el Concepto**. Dentro de la app no cambia.

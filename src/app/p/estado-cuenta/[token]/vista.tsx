@@ -48,7 +48,7 @@ export function EstadoCuentaPublicoVista({ token }: { token: string }) {
         </div>
       </div>
 
-      <EstadoCuentaView docs={data.docs} nombreCliente={data.cliente} />
+      <EstadoCuentaView docs={data.docs} sucursales={data.sucursales} nombreCliente={data.cliente} />
 
       <CuentasTransferencia cuentas={data.cuentas} />
 

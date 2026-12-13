@@ -2,7 +2,7 @@
 
 import { use, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Cliente, Documento } from "@/types/database";
+import { Cliente, Documento, Negocio } from "@/types/database";
 import { apiGet } from "@/lib/api-client";
 import { useResource } from "@/hooks/use-resource";
 import { useAppStore } from "@/stores/app-store";
@@ -25,13 +25,15 @@ export default function EstadoCuentaPage({ params }: { params: Promise<{ id: str
     () =>
       Promise.all([
         apiGet<Cliente | null>(`/api/clientes/${idCliente}`),
-        apiGet<Documento[]>(`/api/ventas?idCliente=${idCliente}`),
+        apiGet<Documento[]>(`/api/ventas?idCliente=${idCliente}&sucursales=todas`),
+        apiGet<Negocio[]>("/api/negocio"),
       ]),
     [idCliente],
   );
   const cliente = data?.[0];
   const nombre = cliente?.Nombre ?? "Cliente";
   const docs = useMemo(() => data?.[1] ?? [], [data]);
+  const sucursales = useMemo(() => data?.[2] ?? [], [data]);
   // Saldo a hoy (no el del periodo filtrado) para el mensaje al cliente.
   const saldoHoy = useMemo(() => saldoActual(docs), [docs]);
 
@@ -72,6 +74,7 @@ ${link}`;
       ) : (
         <EstadoCuentaView
           docs={docs}
+          sucursales={sucursales}
           nombreCliente={nombre}
           onSelect={(id) => router.push(`/venta-detalle/${id}`)}
         />

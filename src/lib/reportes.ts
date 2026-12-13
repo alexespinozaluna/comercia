@@ -415,3 +415,44 @@ export function construirEstadoCuenta(
   const saldo = saldoInicial + cargos - abonos;
   return { movimientos: movimientos.reverse(), saldoInicial, cargos, abonos, saldo };
 }
+
+/**
+ * Sucursal a la que se asigna un documento: la suya si está en la lista; si no
+ * (sin IdNegocio o sucursal desconocida), la primera (principal).
+ */
+export function idSucursalDe(
+  idNegocio: number | null | undefined,
+  sucursales: { id: number }[],
+): number | undefined {
+  return sucursales.some((n) => n.id === idNegocio) ? idNegocio! : sucursales[0]?.id;
+}
+
+export interface CuentaSucursal {
+  idNegocio: number;
+  nombre: string | null;
+  cuenta: EstadoCuenta;
+}
+
+/**
+ * Estado de cuenta total y por sucursal (cada sucursal es su propia cuenta:
+ * sus ventas, sus pagos y su saldo). Solo sucursales con saldo o movimientos en
+ * el periodo, en el orden de `sucursales`.
+ */
+export function estadoCuentaPorSucursal(
+  docs: Documento[],
+  periodo: { fechaInicio: string; fechaFin: string },
+  sucursales: { id: number; Nombre: string | null }[],
+): { total: EstadoCuenta; sucursales: CuentaSucursal[] } {
+  const total = construirEstadoCuenta(docs, periodo);
+  const porSucursal = sucursales
+    .map((n) => ({
+      idNegocio: n.id,
+      nombre: n.Nombre,
+      cuenta: construirEstadoCuenta(
+        docs.filter((d) => idSucursalDe(d.IdNegocio, sucursales) === n.id),
+        periodo,
+      ),
+    }))
+    .filter((s) => s.cuenta.movimientos.length > 0 || s.cuenta.saldo !== 0);
+  return { total, sucursales: porSucursal };
+}

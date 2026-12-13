@@ -26,6 +26,10 @@ export const GET = withAuth(async (req, { user }) => {
     ? parseInt(searchParams.get("id") ?? "0")
     : undefined;
 
+  // ?sucursales=todas → todas las sucursales del tenant (estado de cuenta del
+  // cliente, que agrupa por sucursal). Por defecto, solo la sucursal activa.
+  const todasSucursales = searchParams.get("sucursales") === "todas";
+
   const data = await documentoService.getVentas(
     fechaIni,
     fechaFin,
@@ -33,7 +37,7 @@ export const GET = withAuth(async (req, { user }) => {
     idCliente,
     user.idTenant,
     id,
-    user.idNegocio,
+    todasSucursales ? undefined : user.idNegocio,
   );
   return NextResponse.json({ data });
 });

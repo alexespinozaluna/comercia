@@ -155,7 +155,7 @@ export default async function DeudaPublicaPage({
                 >
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-medium text-foreground break-words">
-                      {d.Concepto ?? d.Descripcion ?? `Venta #${d.id}`}
+                      {d.Descripcion ?? `Venta #${d.id}`}
                     </div>
                     <div className="text-xs text-muted-foreground">
                       {fechaString(parseDateOnly(d.FechaEmision))}
