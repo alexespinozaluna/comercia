@@ -16,6 +16,7 @@ import {
   BarChart3,
   Building2,
   Copy,
+  ReceiptText,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AuthUser } from "@/lib/auth-client";
@@ -32,6 +33,7 @@ const ALL_NAV: NavItem[] = [
   { href: "/", label: "Ventas", icon: LayoutDashboard, roles: ["ADMIN", "CAJERO", "VENDEDOR", "COBRANZA", "SUPERVISOR"], group: "principal" },
   { href: "/deuda", label: "Deudas", icon: CreditCard, roles: ["ADMIN", "CAJERO", "COBRANZA", "SUPERVISOR"], group: "principal" },
   { href: "/saldo-favor", label: "Saldo a favor", icon: PiggyBank, roles: ["ADMIN", "CAJERO", "COBRANZA", "SUPERVISOR"], group: "principal" },
+  { href: "/cliente/estado-cuenta", label: "Estado de cuenta", icon: ReceiptText, roles: ["ADMIN", "CAJERO", "VENDEDOR", "COBRANZA", "SUPERVISOR"], group: "gestion" },
   { href: "/cliente", label: "Clientes", icon: Users, roles: ["ADMIN", "CAJERO", "VENDEDOR", "COBRANZA", "SUPERVISOR"], group: "gestion" },
   { href: "/producto", label: "Inventario", icon: Package, roles: ["ADMIN", "CAJERO", "VENDEDOR", "SUPERVISOR"], group: "gestion" },
   { href: "/producto/ajustes", label: "Ajustes", icon: ArrowDownRight, roles: ["ADMIN", "SUPERVISOR"], group: "gestion" },
@@ -44,16 +46,18 @@ const ALL_NAV: NavItem[] = [
   { href: "/superadmin", label: "Tenants", icon: Building2, roles: ["SUPERADMIN"], group: "gestion" },
 ];
 
+const coincide = (href: string, pathname: string) =>
+  href === "/" ? pathname === "/" : pathname.startsWith(href);
+
 function NavItemLink({
   item,
-  pathname,
+  isActive,
   onNavigate,
 }: {
   item: NavItem;
-  pathname: string;
+  isActive: boolean;
   onNavigate?: () => void;
 }) {
-  const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
   return (
     <Link
       href={item.href}
@@ -92,6 +96,11 @@ export function NavMenu({
   const gestion = ALL_NAV.filter(
     (item) => item.group === "gestion" && item.roles.includes(userRole)
   );
+  // Solo el ítem más específico queda activo: en /cliente/estado-cuenta no se
+  // marca también "Clientes" (ni "Inventario" en /producto/ajustes).
+  const activo = [...principal, ...gestion]
+    .filter((item) => coincide(item.href, pathname))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   return (
     <nav className="flex flex-col gap-5 px-3">
@@ -101,7 +110,7 @@ export function NavMenu({
             Principal
           </div>
           {principal.map((item) => (
-            <NavItemLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
+            <NavItemLink key={item.href} item={item} isActive={item.href === activo} onNavigate={onNavigate} />
           ))}
         </div>
       )}
@@ -112,7 +121,7 @@ export function NavMenu({
             Gestión
           </div>
           {gestion.map((item) => (
-            <NavItemLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
+            <NavItemLink key={item.href} item={item} isActive={item.href === activo} onNavigate={onNavigate} />
           ))}
         </div>
       )}
