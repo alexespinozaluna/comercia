@@ -96,3 +96,34 @@ cliente (`getVentas`: con `idCliente > 0` filtra por cliente y solo aplica el ra
   deuda: si debe en varias sucursales, una tarjeta por sucursal con su monto.
 - `CuentasTransferencia` (en `datos-transferencia-card.tsx`) es la lista de tarjetas que
   ahora usan los dos links (antes el `map` estaba en `/p/deuda`).
+
+## Arreglos menores (2026-12-13)
+- Nombre de archivo exportado seguro (`nombreArchivoSeguro`: sin `/ \ : * ? " < > |` ni espacios).
+- WhatsApp: código de país según el locale del negocio (`telefonoWhatsApp` +
+  `CODIGO_PAIS_POR_LOCALE` en `types/locale.ts`); antes siempre 56 (Chile). Vale también para
+  el link de deuda. Ojo: Argentina (móviles con 9 tras el 54) no se ajusta.
+- Link público inválido → **404** real (`notFound()`); metadatos y página comparten una sola
+  consulta por request (`cache`).
+
+## Verificación contra la base (2026-12-13, solo lectura)
+Por cliente se comparó el saldo del estado de cuenta (reglas de arriba) con el saldo real
+(Σ `Saldo` de ventas a crédito pendientes − Σ `Saldo` de saldos a favor):
+- **55 de 56 clientes cuadran exacto.** No hay abonos vivos apuntando a ventas eliminadas (Estado 0).
+- **1 descuadre: MINIMARKET ALEX (tenant 1, cliente 2).** Estado de cuenta "A favor 678.750" vs
+  deuda real 687.000. La diferencia (1.365.750) son **36 abonos de MAUI** (sin usuario ni caja,
+  2025-05-21 a 2025-07-16) que pagan **ventas que ya no existen** (borradas físicamente en MAUI).
+- Aparte: **20 ventas de contado con `Saldo > 0`** en el tenant 1 (990.600, todas MAUI; 3 de
+  este cliente). No afectan el estado de cuenta ni la lista de deudas (solo miran crédito).
+- Origen confirmado por el usuario: ventas eliminadas en MAUI. Decisión: **limpiar los datos**.
+- Script `supabase/script/limpieza-datos-maui-2026-12-13.sql` (carpeta fuera de git; lo ejecuta
+  el usuario). Corre en transacción, valida cantidades (aborta si no coinciden) y termina en
+  ROLLBACK para probar:
+  1. borra los 36 abonos huérfanos, como "eliminar abono" de la app (ítems por cascada; el
+     kardex solo actúa en tipos 1 y 5 → sin efecto en stock; sin caja → sin bloqueo);
+  2. pone `Saldo = 0` en las 20 ventas de contado.
+  Selección simulada en solo lectura: 36 / 1.365.750 y 20 / 990.600. **Pendiente de ejecutar.**
+
+## Pendiente / posibles mejoras
+- Prueba e2e del estado de cuenta y del link público.
+- Criterio de sucursales: la app muestra la sucursal activa; el link público, todas.
+- Botón para desactivar el link público; las notas en Concepto/Descripción se ven en el link.
