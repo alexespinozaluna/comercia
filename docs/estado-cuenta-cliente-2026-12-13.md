@@ -18,6 +18,8 @@ exactas del filtro, `textoDesdeHasta`) y resumen. En el Excel van como filas ant
 Tocar un movimiento abre `/venta-detalle/[id]`.
 
 ## Accesos
+- Lista de clientes (`/cliente`): ícono de recibo a la derecha de cada fila (botón hermano de
+  la fila, no anidado; oculto en modo "Seleccionar cliente").
 - Ficha del cliente (`/cliente/datos/[id]`): botón **"Estado de cuenta"** en el encabezado.
 - Detalle de deuda (`/deuda-detalle/[idCliente]`): ícono de recibo en el encabezado
   (también para SUPERVISOR: es solo lectura).
