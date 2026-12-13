@@ -86,7 +86,7 @@ export default function LoginPage() {
                 id="codigo"
                 value={codigo}
                 onChange={(e) => setCodigo(e.target.value)}
-                placeholder="admin"
+                placeholder="user"
                 className="h-11 pl-9 rounded-md text-foreground bg-white dark:bg-white dark:text-gray-900"
                 disabled={loading}
                 autoComplete="username"
