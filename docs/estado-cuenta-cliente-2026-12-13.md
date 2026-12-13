@@ -121,7 +121,10 @@ Por cliente se comparó el saldo del estado de cuenta (reglas de arriba) con el 
   1. borra los 36 abonos huérfanos, como "eliminar abono" de la app (ítems por cascada; el
      kardex solo actúa en tipos 1 y 5 → sin efecto en stock; sin caja → sin bloqueo);
   2. pone `Saldo = 0` en las 20 ventas de contado.
-  Selección simulada en solo lectura: 36 / 1.365.750 y 20 / 990.600. **Pendiente de ejecutar.**
+  Selección simulada en solo lectura: 36 / 1.365.750 y 20 / 990.600.
+- **Ejecutado por el usuario y verificado (2026-12-13):** 0 abonos huérfanos, 0 ventas de contado
+  con saldo, documentos de clientes 1.466 → 1.430, y **56 de 56 clientes cuadran**
+  (MINIMARKET ALEX: Debe 687.000).
 
 ## Pendiente / posibles mejoras
 - Prueba e2e del estado de cuenta y del link público.
