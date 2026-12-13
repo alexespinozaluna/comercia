@@ -1,3 +1,4 @@
+import type { FormatoNegocio } from "@/lib/format";
 // Locales soportados para el formato de fechas y números por Negocio.
 // Lista cerrada compartida cliente/servidor: la UI de configuración la
 // muestra y el API la valida (patrón ROLES_VALIDOS).
@@ -66,4 +67,18 @@ export function simboloEfectivo(
   const propio = simboloMoneda?.trim();
   if (propio) return propio;
   return esLocaleValido(locale) ? SIMBOLO_POR_LOCALE[locale] : DEFAULT_SIMBOLO;
+}
+
+/** Formato explícito (locale, decimales, símbolo) de un negocio: para server
+ * components y páginas públicas, que no usan el negocio de la sesión. */
+export function formatoDeNegocio(
+  negocio: { Locale?: string | null; Decimales?: number | null; SimboloMoneda?: string | null } | null,
+): Required<FormatoNegocio> | undefined {
+  if (!negocio) return undefined;
+  const locale = negocio.Locale ?? DEFAULT_LOCALE;
+  return {
+    locale,
+    decimales: negocio.Decimales ?? 0,
+    simbolo: simboloEfectivo(negocio.SimboloMoneda, locale),
+  };
 }

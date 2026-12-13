@@ -1,4 +1,5 @@
 import { Documento } from "@/types/database";
+import { numToString, type FormatoNegocio } from "@/lib/format";
 import {
   TipoDoc,
   esEgreso,
@@ -354,6 +355,16 @@ export function entraEnEstadoCuenta(idTipo: number): boolean {
 /** "Debe" (> 0), "A favor" (< 0) o "Al día" (0). */
 export function etiquetaSaldo(saldo: number): string {
   return saldo > 0 ? "Debe" : saldo < 0 ? "A favor" : "Al día";
+}
+
+/** "Debe 1.000", "A favor 200" o "Al día"; `fmt` para server components. */
+export function textoSaldo(saldo: number, fmt?: FormatoNegocio): string {
+  return saldo === 0 ? etiquetaSaldo(0) : `${etiquetaSaldo(saldo)} ${numToString(Math.abs(saldo), undefined, fmt)}`;
+}
+
+/** Saldo de todo el historial: lo que el cliente debe (> 0) o tiene a favor (< 0) hoy. */
+export function saldoActual(docs: Documento[]): number {
+  return construirEstadoCuenta(docs, { fechaInicio: "", fechaFin: "9999-12-31" }).saldo;
 }
 
 /**

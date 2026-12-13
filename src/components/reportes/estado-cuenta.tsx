@@ -5,7 +5,7 @@ import { ReceiptText } from "lucide-react";
 import type { Documento } from "@/types/database";
 import { numToString, fechaCortaHora } from "@/lib/format";
 import { rangoDe, etiquetaPeriodo, type Periodo } from "@/lib/date-utils";
-import { construirEstadoCuenta, etiquetaSaldo, SIN_METODO, type MovimientoCuenta } from "@/lib/reportes";
+import { construirEstadoCuenta, etiquetaSaldo, textoSaldo, SIN_METODO, type MovimientoCuenta } from "@/lib/reportes";
 import { tablaEstadoCuenta } from "@/lib/exportar";
 import { DateFilterBar } from "@/components/ventas/date-filter-bar";
 import { BotonesExportar } from "@/components/reportes/botones-exportar";
@@ -18,11 +18,6 @@ function colorSaldo(saldo: number): string {
   if (saldo > 0) return "text-destructive";
   if (saldo < 0) return "text-violet-600 dark:text-violet-400";
   return "text-foreground";
-}
-
-/** "Debe 1.000", "A favor 200" o "Al día". */
-export function textoSaldo(saldo: number): string {
-  return saldo === 0 ? etiquetaSaldo(0) : `${etiquetaSaldo(saldo)} ${numToString(Math.abs(saldo))}`;
 }
 
 interface EstadoCuentaViewProps {

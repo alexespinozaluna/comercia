@@ -8,9 +8,8 @@ import { useResource } from "@/hooks/use-resource";
 import { useAppStore } from "@/stores/app-store";
 import { esSoloLectura } from "@/lib/permisos";
 import { fechaString } from "@/lib/format";
-import { rangoDe } from "@/lib/date-utils";
-import { construirEstadoCuenta } from "@/lib/reportes";
-import { EstadoCuentaView, textoSaldo } from "@/components/reportes/estado-cuenta";
+import { saldoActual, textoSaldo } from "@/lib/reportes";
+import { EstadoCuentaView } from "@/components/reportes/estado-cuenta";
 import { BotonCompartirWhatsApp } from "@/components/shared/boton-compartir-whatsapp";
 import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
@@ -33,7 +32,7 @@ export default function EstadoCuentaPage({ params }: { params: Promise<{ id: str
   const nombre = cliente?.Nombre ?? "Cliente";
   const docs = useMemo(() => data?.[1] ?? [], [data]);
   // Saldo a hoy (no el del periodo filtrado) para el mensaje al cliente.
-  const saldoHoy = useMemo(() => construirEstadoCuenta(docs, rangoDe("Dia")).saldo, [docs]);
+  const saldoHoy = useMemo(() => saldoActual(docs), [docs]);
 
   const mensaje = (link: string) =>
     `Estimado/a ${nombre}

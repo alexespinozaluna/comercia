@@ -3,19 +3,9 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { DeudaDetalle, Negocio } from "@/types/database";
 import { numToString, formatNumero, fechaString, extraerIniciales, parseDateOnly } from "@/lib/format";
-import { simboloEfectivo, DEFAULT_LOCALE } from "@/types/locale";
+import { formatoDeNegocio } from "@/types/locale";
 import { cuentasPorSucursal } from "@/lib/datos-transferencia";
 import { DatosTransferenciaCard } from "@/components/shared/datos-transferencia-card";
-
-/** Formato explícito del negocio dueño del link (server: sin setters). */
-function fmtDeNegocio(negocio: Negocio | null) {
-  if (!negocio) return undefined;
-  return {
-    locale: negocio.Locale,
-    decimales: negocio.Decimales,
-    simbolo: simboloEfectivo(negocio.SimboloMoneda, negocio.Locale ?? DEFAULT_LOCALE),
-  };
-}
 
 // Dinámica: depende del token y de los headers del request.
 export const dynamic = "force-dynamic";
@@ -57,7 +47,7 @@ export async function generateMetadata({
   const nombreNegocio = negocio?.Nombre ?? "Comercia";
 
   const title = `Deuda pendiente — ${nombreCliente}`;
-  const description = `${numToString(totalDeuda, undefined, fmtDeNegocio(negocio))} · ${nombreNegocio}`;
+  const description = `${numToString(totalDeuda, undefined, formatoDeNegocio(negocio))} · ${nombreNegocio}`;
 
   return {
     title,
@@ -101,7 +91,7 @@ export default async function DeudaPublicaPage({
   const totalDeuda = deudas.reduce((s, d) => s + Number(d.Saldo), 0);
   const totalDescuento = deudas.reduce((s, d) => s + Number(d.Descuento ?? 0), 0);
   const cliente = deudas[0];
-  const fmt = fmtDeNegocio(negocio);
+  const fmt = formatoDeNegocio(negocio);
   const cuentas = cuentasPorSucursal(deudas, sucursales ?? []);
 
   return (

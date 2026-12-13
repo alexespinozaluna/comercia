@@ -73,6 +73,16 @@ cliente (`getVentas`: con `idCliente > 0` filtra por cliente y solo aplica el ra
   `/api/deudas/publica`.
 - `entraEnEstadoCuenta(idTipo)` en `reportes.ts`: el mismo filtro en el cálculo y en la API pública.
 
+### Vista previa del link (WhatsApp)
+- `/p/estado-cuenta/[token]/page.tsx` es server component con `generateMetadata`:
+  título "Estado de cuenta — {cliente}", descripción "{Debe/A favor X | Al día} · {negocio}"
+  (saldo de todo el historial, `saldoActual`) y `openGraph` con el nombre del negocio.
+- La UI sigue en el client component `vista.tsx` (fija el formato del negocio solo en el
+  navegador, nunca en el estado de módulo del servidor).
+- La consulta vive en `getEstadoCuentaPublico(token)` (`src/services/estado-cuenta-service.ts`),
+  usada por la API pública y por los metadatos (la ruta quedó delgada).
+- `formatoDeNegocio(negocio)` (`src/types/locale.ts`) reemplazó a `fmtDeNegocio`, que estaba
+  local en `/p/deuda`; ahora lo usan los dos links. `textoSaldo(saldo, fmt?)` pasó a `reportes.ts`.
+
 ## Pendiente / posibles mejoras
-- Vista previa (título/descripción OG) del link en WhatsApp, como tiene el de deuda.
 - Datos de transferencia en la página pública cuando el saldo es deuda.

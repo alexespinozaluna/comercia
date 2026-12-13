@@ -4,6 +4,8 @@ import {
   agruparIngresosPorUsuario,
   construirMovimientos,
   construirEstadoCuenta,
+  saldoActual,
+  textoSaldo,
   SIN_METODO,
   SIN_USUARIO,
 } from "./reportes";
@@ -237,5 +239,24 @@ describe("construirEstadoCuenta", () => {
     expect(c.movimientos.map((m) => m.id)).toEqual([3]);
     expect(c.movimientos[0].saldo).toBe(500);
     expect(c).toMatchObject({ saldoInicial: 600, cargos: 0, abonos: 100, saldo: 500 });
+  });
+});
+
+describe("saldoActual / textoSaldo", () => {
+  const mov = (id: number, tipo: number, total: number, fecha: string, bCredito = false) =>
+    ({ ...doc(tipo, total, { bCredito }), id, FechaEmision: fecha, FechaCreacion: `${fecha}T12:00:00Z` }) as Documento;
+  const fmt = { locale: "es-CL", decimales: 0, simbolo: "$" };
+
+  it("saldo de todo el historial, sin importar fechas", () => {
+    expect(saldoActual([
+      mov(1, TipoDoc.VENTA, 1000, "2020-01-01", true),
+      mov(2, TipoDoc.ABONO, 400, "2030-01-01"),
+    ])).toBe(600);
+  });
+
+  it("texto con etiqueta y monto absoluto", () => {
+    expect(textoSaldo(1500, fmt)).toBe("Debe $ 1.500");
+    expect(textoSaldo(-200, fmt)).toBe("A favor $ 200");
+    expect(textoSaldo(0, fmt)).toBe("Al día");
   });
 });
