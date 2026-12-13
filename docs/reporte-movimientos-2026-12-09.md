@@ -2,7 +2,7 @@
 
 > En pantalla se llama **"Movimientos"** (botón corto **"Mov."**; PDF y archivo `movimientos_…`) (neutral entre países; "Cartola" es solo chileno y
 > "Estado de cuenta" se confunde con la deuda por cliente). Antes se llamó "Cartola"; el código
-> también se renombró (`construirMovimientos`, `MovimientosView`, `exportar-movimientos.ts`).
+> también se renombró (`construirMovimientos`, `MovimientosView`; la exportación hoy vive en `exportar.ts`).
 
 Tercera vista del toggle en `/reporte-ingresos` ("Por tipo" / "Por usuario" / **"Mov."**).
 Usa el mismo `DateFilterBar` y la misma carga (`/api/ventas?fechaIni&fechaFin`); no hay API nueva.
@@ -27,7 +27,7 @@ Usa el mismo `DateFilterBar` y la misma carga (`/api/ventas?fechaIni&fechaFin`);
 El saldo acumulado parte en 0 al inicio del periodo. Se probó un saldo inicial calculado en BD
 (`fn_cartola_saldo_inicial`) y se descartó por ahora a pedido del usuario (2026-12-09).
 
-## Exportar (`src/lib/exportar-movimientos.ts`)
+## Exportar (`src/lib/exportar.ts`, genérico desde 2026-12-13: ver `estado-cuenta-cliente-2026-12-13.md`)
 - **Excel**: CSV (sin dependencias) con BOM UTF-8, separador `;` si el locale del negocio usa
   coma decimal (Excel en español) y montos sin separador de miles, para que Excel los lea
   como número. Archivo `movimientos_<desde>_<hasta>.csv`.
@@ -36,6 +36,6 @@ El saldo acumulado parte en 0 al inicio del periodo. Se probó un saldo inicial 
 
 ## Código
 - `construirMovimientos(docs)` en `src/lib/reportes.ts` (+ tests en `reportes.test.ts`).
-- `movimientosCsv` / `exportarMovimientosExcel` / `exportarMovimientosPdf` en `src/lib/exportar-movimientos.ts`
-  (+ tests de CSV).
+- `tablaMovimientos` + `tablaCsv` / `exportarExcel` / `exportarPdf` en `src/lib/exportar.ts`
+  (+ tests de CSV); botones y resumen en `BotonesExportar` / `ResumenMontos`.
 - `MovimientosView` en `src/components/reportes/movimientos.tsx`.

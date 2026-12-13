@@ -1,7 +1,18 @@
 # Estado de cuenta del cliente (2026-12-13)
 
-Página `/cliente/estado-cuenta/[id]`: todo el historial del cliente (ventas, abonos, saldo a
-favor y pagos con saldo a favor) con **saldo acumulado**, del más reciente al más antiguo.
+Página `/cliente/estado-cuenta/[id]`: ventas, abonos, saldo a favor y pagos con saldo a favor
+del cliente en el periodo elegido, con **saldo acumulado**, del más reciente al más antiguo.
+
+## Filtro por fechas y saldo anterior
+- Mismo `DateFilterBar` que los reportes (Día/Semana/Mes/Año/Rango); por defecto **el año actual**.
+- Se carga **todo el historial una sola vez** y el periodo se filtra en memoria: lo anterior al
+  periodo forma el **Saldo anterior** (sin otra consulta ni RPC) y lo posterior no entra.
+- Resumen: Saldo anterior · Cargos · Pagos · Debe/A favor/Al día.
+
+## Exportar
+Botones **Excel** (CSV) y **PDF**, iguales a los de "Movimientos". Columnas: Fecha, Tipo,
+Descripción, Método, Cargo, Abono, Saldo (con signo: positivo = debe, negativo = a favor).
+El PDF lleva título con cliente y periodo y la línea de resumen.
 Tocar un movimiento abre `/venta-detalle/[id]`.
 
 ## Accesos
@@ -31,9 +42,14 @@ cliente (`getVentas`: con `idCliente > 0` filtra por cliente y solo aplica el ra
 `Estado = 1` (no incluye eliminadas).
 
 ## Código
-- `construirEstadoCuenta(docs)` en `src/lib/reportes.ts` (+ tests en `reportes.test.ts`);
+- `construirEstadoCuenta(docs, periodo)` y `etiquetaSaldo` en `src/lib/reportes.ts` (+ tests);
   comparte `ordenCronologico` con `construirMovimientos`.
+- Exportación genérica en `src/lib/exportar.ts` (antes `exportar-movimientos.ts`): una
+  `TablaExport` (columnas, filas, columnas de montos) + `tablaCsv` / `exportarExcel` /
+  `exportarPdf`; cada reporte solo define su tabla (`tablaMovimientos`, `tablaEstadoCuenta`).
+- Componentes compartidos con "Movimientos": `BotonesExportar` y `ResumenMontos`
+  (`src/components/reportes/`).
 - Página `src/app/cliente/estado-cuenta/[id]/page.tsx`.
 
 ## Pendiente / posibles mejoras
-- Filtro por fechas con saldo inicial, exportar a PDF/Excel y compartir con el cliente.
+- Compartir el estado de cuenta con el cliente (link público, como la deuda).

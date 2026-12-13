@@ -336,12 +336,19 @@ export interface MovimientoCuenta {
 }
 
 export interface EstadoCuenta {
-  /** Del más reciente al más antiguo. */
+  /** Del más reciente al más antiguo, solo los del periodo. */
   movimientos: MovimientoCuenta[];
+  /** Saldo acumulado antes del periodo. */
+  saldoInicial: number;
   cargos: number;
   abonos: number;
-  /** cargos − abonos: > 0 el cliente debe, < 0 tiene saldo a favor. */
+  /** saldoInicial + cargos − abonos: > 0 el cliente debe, < 0 tiene saldo a favor. */
   saldo: number;
+}
+
+/** "Debe" (> 0), "A favor" (< 0) o "Al día" (0). */
+export function etiquetaSaldo(saldo: number): string {
+  return saldo > 0 ? "Debe" : saldo < 0 ? "A favor" : "Al día";
 }
 
 /**
@@ -351,33 +358,46 @@ export interface EstadoCuenta {
  * - Abono y saldo a favor (ingresos que no generan deuda): abono.
  * - Abono con saldo a favor: cargo y abono (baja la deuda y el crédito a la vez).
  * - Gastos y ajustes: no entran.
- * Así el saldo final = deuda pendiente − saldo a favor disponible.
+ * Recibe todo el historial: lo anterior al periodo forma el saldo inicial y lo
+ * posterior se ignora. Saldo final = deuda pendiente − saldo a favor disponible
+ * a la fecha de fin.
  */
-export function construirEstadoCuenta(docs: Documento[]): EstadoCuenta {
+export function construirEstadoCuenta(
+  docs: Documento[],
+  periodo: { fechaInicio: string; fechaFin: string },
+): EstadoCuenta {
+  let saldoInicial = 0;
   let cargos = 0;
   let abonos = 0;
-  const movimientos = docs
+  const movimientos: MovimientoCuenta[] = [];
+  const ordenados = docs
     .filter((d) => esIngreso(d.IdTipoDocumento) || esAbono(d.IdTipoDocumento))
-    .sort(ordenCronologico)
-    .map((d): MovimientoCuenta => {
-      const id = d.IdTipoDocumento;
-      const credito = generaDeuda(id) && d.bCredito;
-      const cargo = generaDeuda(id) || !esIngreso(id) ? d.Total : 0;
-      const abono = credito ? 0 : d.Total;
-      cargos += cargo;
-      abonos += abono;
-      return {
-        id: d.id,
-        idTipo: id,
-        fecha: d.FechaEmision,
-        fechaCreacion: d.FechaCreacion,
-        tipo: credito ? "Venta a crédito" : (NOMBRE_TIPO_DOC[id] ?? "—"),
-        descripcion: d.Concepto?.trim() || d.Descripcion?.trim() || "",
-        metodo: d.MetodoPago?.Nombre?.trim() || SIN_METODO,
-        cargo,
-        abono,
-        saldo: cargos - abonos,
-      };
+    .sort(ordenCronologico);
+  for (const d of ordenados) {
+    if (d.FechaEmision > periodo.fechaFin) break;
+    const id = d.IdTipoDocumento;
+    const credito = generaDeuda(id) && d.bCredito;
+    const cargo = generaDeuda(id) || !esIngreso(id) ? d.Total : 0;
+    const abono = credito ? 0 : d.Total;
+    if (d.FechaEmision < periodo.fechaInicio) {
+      saldoInicial += cargo - abono;
+      continue;
+    }
+    cargos += cargo;
+    abonos += abono;
+    movimientos.push({
+      id: d.id,
+      idTipo: id,
+      fecha: d.FechaEmision,
+      fechaCreacion: d.FechaCreacion,
+      tipo: credito ? "Venta a crédito" : (NOMBRE_TIPO_DOC[id] ?? "—"),
+      descripcion: d.Concepto?.trim() || d.Descripcion?.trim() || "",
+      metodo: d.MetodoPago?.Nombre?.trim() || SIN_METODO,
+      cargo,
+      abono,
+      saldo: saldoInicial + cargos - abonos,
     });
-  return { movimientos: movimientos.reverse(), cargos, abonos, saldo: cargos - abonos };
+  }
+  const saldo = saldoInicial + cargos - abonos;
+  return { movimientos: movimientos.reverse(), saldoInicial, cargos, abonos, saldo };
 }

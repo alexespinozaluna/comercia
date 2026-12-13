@@ -197,6 +197,7 @@ describe("construirMovimientos", () => {
 });
 
 describe("construirEstadoCuenta", () => {
+  const DICIEMBRE = { fechaInicio: "2026-12-01", fechaFin: "2026-12-31" };
   const mov = (id: number, tipo: number, total: number, fecha: string, bCredito = false) =>
     ({ ...doc(tipo, total, { bCredito }), id, FechaEmision: fecha, FechaCreacion: `${fecha}T12:00:00Z` }) as Documento;
 
@@ -207,7 +208,7 @@ describe("construirEstadoCuenta", () => {
       mov(3, TipoDoc.SALDO_FAVOR, 200, "2026-12-03"),
       mov(4, TipoDoc.ABONO_FAVOR, 200, "2026-12-04"),
       mov(5, TipoDoc.VENTA, 50, "2026-12-05"), // contado: cargo y abono
-    ]);
+    ], DICIEMBRE);
     expect(c.movimientos.map((m) => m.id)).toEqual([5, 4, 3, 2, 1]);
     expect(c.movimientos.map((m) => m.saldo)).toEqual([500, 500, 500, 700, 1000]);
     expect(c.movimientos[4]).toMatchObject({ tipo: "Venta a crédito", cargo: 1000, abono: 0 });
@@ -221,8 +222,20 @@ describe("construirEstadoCuenta", () => {
       mov(1, TipoDoc.SALDO_FAVOR, 100, "2026-12-01"),
       mov(2, TipoDoc.GASTO, 40, "2026-12-01"),
       mov(3, TipoDoc.AJUSTE, 10, "2026-12-01"),
-    ]);
+    ], DICIEMBRE);
     expect(c.movimientos.map((m) => m.id)).toEqual([1]);
     expect(c.saldo).toBe(-100);
+  });
+
+  it("lo anterior al periodo es saldo inicial; lo posterior no entra", () => {
+    const c = construirEstadoCuenta([
+      mov(1, TipoDoc.VENTA, 1000, "2026-11-20", true),
+      mov(2, TipoDoc.ABONO, 400, "2026-11-25"),
+      mov(3, TipoDoc.ABONO, 100, "2026-12-10"),
+      mov(4, TipoDoc.VENTA, 999, "2027-01-02", true),
+    ], DICIEMBRE);
+    expect(c.movimientos.map((m) => m.id)).toEqual([3]);
+    expect(c.movimientos[0].saldo).toBe(500);
+    expect(c).toMatchObject({ saldoInicial: 600, cargos: 0, abonos: 100, saldo: 500 });
   });
 });

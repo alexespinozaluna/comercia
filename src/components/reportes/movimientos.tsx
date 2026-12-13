@@ -1,21 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ArrowDownLeft, ArrowUpRight, FileSpreadsheet, FileText } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { numToString, fechaCortaHora } from "@/lib/format";
 import { type ReporteMovimientos, SIN_METODO } from "@/lib/reportes";
 import { etiquetaPeriodo, type Periodo } from "@/lib/date-utils";
-import { exportarMovimientosExcel, exportarMovimientosPdf } from "@/lib/exportar-movimientos";
-import { toastError } from "@/lib/toast-error";
-import { Button } from "@/components/ui/button";
+import { tablaMovimientos } from "@/lib/exportar";
+import { BotonesExportar } from "@/components/reportes/botones-exportar";
+import { ResumenMontos } from "@/components/reportes/resumen-montos";
 import { cn } from "@/lib/utils";
-
-const RESUMEN = [
-  { key: "ingresos", title: "Ingresos", color: "text-success" },
-  { key: "egresos", title: "Salidas", color: "text-destructive" },
-  // Neutro: el naranjo de marca se confundía con el rojo de Salidas.
-  { key: "saldo", title: "Saldo final", color: "text-foreground" },
-] as const;
 
 interface MovimientosViewProps {
   reporte: ReporteMovimientos;
@@ -25,39 +18,25 @@ interface MovimientosViewProps {
 /** Movimientos del periodo: resumen, exportación y movimientos (más reciente primero) con saldo acumulado. */
 export function MovimientosView({ reporte, periodo }: MovimientosViewProps) {
   const router = useRouter();
-  const nombreArchivo = `movimientos_${periodo.fechaInicio}_${periodo.fechaFin}`;
 
   return (
     <div className="space-y-2">
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" size="sm" onClick={() => exportarMovimientosExcel(reporte, nombreArchivo)}>
-          <FileSpreadsheet className="h-4 w-4" />
-          Excel
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() =>
-            exportarMovimientosPdf(reporte, nombreArchivo, etiquetaPeriodo(periodo)).catch((e) =>
-              toastError(e, "No se pudo generar el PDF"),
-            )
-          }
-        >
-          <FileText className="h-4 w-4" />
-          PDF
-        </Button>
-      </div>
+      <BotonesExportar
+        tabla={tablaMovimientos(reporte)}
+        nombreArchivo={`movimientos_${periodo.fechaInicio}_${periodo.fechaFin}`}
+        titulo={`Movimientos · ${etiquetaPeriodo(periodo)}`}
+        resumen={`Ingresos ${numToString(reporte.ingresos)}   Salidas ${numToString(reporte.egresos)}   Saldo ${numToString(reporte.saldo)}`}
+      />
 
-      <div className="grid grid-cols-3 gap-2">
-        {RESUMEN.map(({ key, title, color }) => (
-          <div key={key} className="bg-white dark:bg-card rounded-md p-2 ring-1 ring-border/50 shadow-sm">
-            <div className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">{title}</div>
-            <div className={cn("text-[13px] sm:text-[15px] font-extrabold tabular-nums", color)}>
-              {numToString(reporte[key])}
-            </div>
-          </div>
-        ))}
-      </div>
+      <ResumenMontos
+        className="grid-cols-3"
+        items={[
+          { titulo: "Ingresos", monto: reporte.ingresos, color: "text-success" },
+          { titulo: "Salidas", monto: reporte.egresos, color: "text-destructive" },
+          // Neutro: el naranjo de marca se confundía con el rojo de Salidas.
+          { titulo: "Saldo final", monto: reporte.saldo, color: "text-foreground" },
+        ]}
+      />
 
       <ul className="bg-white dark:bg-card rounded-md ring-1 ring-border/50 shadow-sm divide-y divide-border/60">
         {reporte.movimientos.map((m) => {
