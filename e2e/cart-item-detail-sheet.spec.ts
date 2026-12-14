@@ -5,6 +5,12 @@ import { test, expect } from "@playwright/test";
 // en estado local y solo se vuelca al padre al confirmar (Enter / "Actualizar").
 test.describe("CartItemDetailSheet", () => {
   test.beforeEach(async ({ page }) => {
+    // Negocio con 2 decimales (el precio de prueba es 1.250,75). El formato se
+    // configura por negocio y se cachea en localStorage; sin esto rige 0 decimales.
+    await page.addInitScript(() => {
+      localStorage.setItem("app-locale", "es-CL");
+      localStorage.setItem("app-decimales", "2");
+    });
     await page.goto("/dev-harness/cart-item");
   });
 
@@ -25,7 +31,8 @@ test.describe("CartItemDetailSheet", () => {
     await price.fill("");
     await price.pressSequentially("2000");
     await qty.click();
-    await expect(price).toHaveValue("2000");
+    // Al salir del campo el precio queda formateado (miles y 2 decimales), no reseteado.
+    await expect(price).toHaveValue("2.000,00");
 
     // El padre NO debe estar commiteado todavía (solo se confirma al submit).
     await expect(committed).toHaveText("qty=3;price=1250.75");
